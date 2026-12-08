@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https: http://127.0.0.1:*">
+<meta name="theme-color" content="#0b6b45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UK Cricket">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<title>Umair Khan Cricket</title>
+<style>
+:root{--g:#0b6b45;--gd:#084c32;--bg:#f2f5f3;--c:#fff;--ink:#14201a;--mut:#65756c;--line:#dde5e0;--red:#c0362c;--gold:#e9a820}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.45 system-ui,Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+header{position:sticky;top:0;z-index:2;background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top))}
+header h1{font-size:18px;margin:0;flex:1}header button{background:transparent;color:#fff;border:0;padding:6px 8px;width:auto;margin:0}
+main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+h2{font-size:15px;color:var(--mut);margin:20px 4px 8px}
+.card{background:var(--c);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+a.card{display:block;color:inherit;text-decoration:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.mut{color:var(--mut);font-size:14px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+button,.btn{font:inherit;font-weight:600;border:1px solid var(--g);background:var(--g);color:#fff;border-radius:12px;padding:12px;width:100%;margin-top:10px;display:block;text-align:center;text-decoration:none}
+button.alt,.btn.alt{background:#fff;color:var(--g)}button.danger{background:#fff;color:var(--red);border-color:var(--red)}
+button:disabled{opacity:.45}
+.score{background:var(--gd);color:#fff;border-radius:16px;padding:16px;margin-bottom:10px}
+.score .big{font-size:44px;font-weight:800;line-height:1.1}.score .mut{color:#cfe5da}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pad button{margin:0;min-height:56px;font-size:20px;padding:6px}
+.pad button.x{background:#fff;color:var(--g);font-size:15px}.pad button.w{background:var(--red);border-color:var(--red)}
+.pad button.four,.pad button.six{background:var(--gold);border-color:var(--gold);color:#2b1d00}
+.balls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.balls span{min-width:32px;height:32px;padding:0 6px;border-radius:16px;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:700}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{margin:0;padding:9px 4px;font-size:14px;background:#fff;color:var(--g)}.tabs button.on{background:var(--g);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:7px 3px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
+.pill{font-size:11px;font-weight:800;border-radius:8px;padding:3px 8px;background:var(--line);white-space:nowrap}.pill.live{background:var(--red);color:#fff}
+#modal{position:fixed;inset:0;background:#0008;z-index:5;display:flex;align-items:flex-end;justify-content:center}
+#modal[hidden],#toast[hidden]{display:none}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}.sheet h3{margin:0 0 4px}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;z-index:6;background:var(--ink);color:#fff;padding:12px;border-radius:12px;text-align:center}
+</style>
+</head><body>
+<header id="top"></header>
+<main id="app"></main>
+<div id="modal" hidden></div>
+<div id="toast" hidden></div>
+<script>
+/* Firebase project "umair-khan-cricket". These two values are public identifiers;
+   the database rules are what protect the scores. */
+window.UKC_CONFIG = {
+  db: 'https://umair-khan-cricket-default-rtdb.asia-southeast1.firebasedatabase.app',
+  key: 'AIzaSyB5hZ-v3KUns4uFIHsz1Ec5-vSOQhM2RAc',
+  site: ''
+};
+</script>
+<script>
+/* Pure cricket logic: no screen or network code here. */
+(function (root) {
+  'use strict';
+  const arr = v => !v ? [] : Array.isArray(v) ? v : Object.keys(v).sort((a, b) => a - b).map(k => v[k]);
+
+  /* Firebase drops empty lists and null values, so restore the shape. */
+  function normalize(t) {
+    if (!t) return t;
+    t.teams = arr(t.teams).map(x => ({ name: x.name, players: arr(x.players) }));
+    t.matches = t.matches || {};
+    Object.values(t.matches).forEach(m => {
+      m.innings = arr(m.innings);
+      m.innings.forEach(i => {
+        i.balls = arr(i.balls);
+        const c = i.cur || {};
+        i.cur = { s: c.s ?? null, ns: c.ns ?? null, bw: c.bw ?? null };
+      });
+    });
+    return t;
+  }
+
+  /* Circle method. With an odd number of teams one team rests each round. */
+  function schedule(n, double) {
+    const ids = [...Array(n).keys()];
+    if (n % 2) ids.push(-1);
+    const size = ids.length, out = [];
+    let ring = ids.slice();
+    for (let r = 0; r < size - 1; r++) {
+      for (let i = 0; i < size / 2; i++) {
+        let a = ring[i], b = ring[size - 1 - i];
+        if (a < 0 || b < 0) continue;
+        if (i === 0 && r % 2) [a, b] = [b, a];
+        out.push({ round: r + 1, a, b });
+      }
+      ring = [ring[0], ring[size - 1], ...ring.slice(1, size - 1)];
+    }
+    if (double) out.push(...out.map(f => ({ round: f.round + size - 1, a: f.b, b: f.a })));
+    const matches = {};
+    out.forEach((f, i) => { const id = 'm' + (i + 1); matches[id] = { id, n: i + 1, ...f, innings: [] }; });
+    return matches;
+  }
+
+  const BOWLER_WICKETS = ['bowled', 'caught', 'lbw', 'stumped', 'hit wicket'];
+  const legal = b => b.t !== 'wd' && b.t !== 'nb' && b.d !== 'wd' && b.d !== 'nb';
+  const delivery = b => b.t === 'w' ? (b.d || '') : b.t;
+
+  /* b.t: run | wd | nb | b | lb | w.  b.r: runs off bat or runs run. */
+  function ballRuns(b) {
+    const d = delivery(b), r = b.r || 0;
+    const pen = d === 'wd' || d === 'nb' ? 1 : 0;
+    return { total: pen + r, bat: (d === 'run' || d === 'nb' || d === '') ? r : 0,
+      wd: d === 'wd' ? 1 + r : 0, nb: d === 'nb' ? 1 : 0,
+      b: d === 'b' ? r : 0, lb: d === 'lb' ? r : 0 };
+  }
+
+  function summary(inn) {
+    const s = { runs: 0, wkts: 0, balls: 0, extras: { wd: 0, nb: 0, b: 0, lb: 0 },
+      bat: {}, bowl: {}, order: [], bowlOrder: [], overs: [], fow: [], freeHit: false };
+    const batter = i => { if (!s.bat[i]) { s.bat[i] = { r: 0, b: 0, f: 0, x: 0, out: null }; s.order.push(i); } return s.bat[i]; };
+    const bowler = i => { if (!s.bowl[i]) { s.bowl[i] = { balls: 0, r: 0, w: 0, o: {} }; s.bowlOrder.push(i); } return s.bowl[i]; };
+    (inn ? inn.balls : []).forEach(b => {
+      const x = ballRuns(b), ok = legal(b), d = delivery(b);
+      const over = Math.floor(s.balls / 6);
+      const st = batter(b.s); batter(b.ns); const bw = bowler(b.bw);
+      s.runs += x.total;
+      ['wd', 'nb', 'b', 'lb'].forEach(k => s.extras[k] += x[k]);
+      st.r += x.bat;
+      if (d !== 'wd') st.b++;
+      if (x.bat === 4) st.f++;
+      if (x.bat === 6) st.x++;
+      const conceded = x.bat + x.wd + x.nb;
+      bw.r += conceded;
+      bw.o[over] = (bw.o[over] || 0) + (x.total - x.b - x.lb);
+      if (ok) { s.balls++; bw.balls++; }
+      let label = b.t === 'run' ? String(b.r) : b.t === 'w' ? 'W' + (x.total ? '+' + x.total : '')
+        : (b.r ? b.r : '') + b.t;
+      (s.overs[over] = s.overs[over] || []).push(label);
+      if (b.t === 'w') {
+        s.wkts++;
+        const who = batter(b.out);
+        who.out = { how: b.how, bw: BOWLER_WICKETS.includes(b.how) ? b.bw : null };
+        if (BOWLER_WICKETS.includes(b.how)) bw.w++;
+        s.fow.push({ runs: s.runs, wkt: s.wkts, balls: s.balls, p: b.out });
+      }
+      if (d === 'nb') s.freeHit = true; else if (d !== 'wd') s.freeHit = false;
+    });
+    Object.values(s.bowl).forEach(w => {
+      w.m = Object.keys(w.o).filter(o => w.o[o] === 0 && inn.balls.length &&
+        s.balls >= (+o + 1) * 6 && oneBowler(inn, +o)).length;
+    });
+    return s;
+  }
+  function oneBowler(inn, over) {
+    let n = 0; const set = new Set();
+    for (const b of inn.balls) {
+      if (Math.floor(n / 6) === over) set.add(b.bw);
+      if (legal(b)) n++;
+    }
+    return set.size === 1;
+  }
+
+  const overs = balls => Math.floor(balls / 6) + '.' + balls % 6;
+  const maxWickets = (t, team) => t.teams[team].players.length - 1;
+
+  function inningsDone(t, m, i) {
+    const inn = m.innings[i];
+    if (!inn) return false;
+    const s = summary(inn);
+    if (inn.ended || s.balls >= t.overs * 6 || s.wkts >= maxWickets(t, inn.bat)) return true;
+    return i === 1 && s.runs > summary(m.innings[0]).runs;
+  }
+
+  function result(t, m) {
+    if (m.nr) return { done: true, nr: true, winner: null, text: 'No result' };
+    if (m.innings.length < 2 || !inningsDone(t, m, 1)) return { done: false };
+    const [x, y] = m.innings, a = summary(x), b = summary(y);
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    if (b.runs > a.runs) return { done: true, winner: y.bat,
+      text: t.teams[y.bat].name + ' won by ' + plural(maxWickets(t, y.bat) - b.wkts, 'wicket') };
+    if (b.runs < a.runs) return { done: true, winner: x.bat,
+      text: t.teams[x.bat].name + ' won by ' + plural(a.runs - b.runs, 'run') };
+    return { done: true, winner: null, tie: true, text: 'Match tied' };
+  }
+
+  const status = (t, m) => result(t, m).done ? 'done' : m.innings.length ? 'live' : 'next';
+
+  /* Win 2, tie or no result 1. A side bowled out is charged its full overs for NRR. */
+  function table(t) {
+    const rows = t.teams.map((x, i) => ({ i, name: x.name, p: 0, w: 0, l: 0, t: 0, nr: 0, pts: 0, rf: 0, bf: 0, ra: 0, bb: 0 }));
+    Object.values(t.matches).forEach(m => {
+      const r = result(t, m);
+      if (!r.done) return;
+      const A = rows[m.a], B = rows[m.b];
+      A.p++; B.p++;
+      if (r.nr) { A.nr++; B.nr++; A.pts++; B.pts++; return; }
+      if (r.tie) { A.t++; B.t++; A.pts++; B.pts++; }
+      else { const w = rows[r.winner], l = r.winner === m.a ? B : A; w.w++; w.pts += 2; l.l++; }
+      m.innings.forEach(inn => {
+        const s = summary(inn), bat = rows[inn.bat], field = inn.bat === m.a ? B : A;
+        const balls = s.wkts >= maxWickets(t, inn.bat) ? t.overs * 6 : s.balls;
+        bat.rf += s.runs; bat.bf += balls; field.ra += s.runs; field.bb += balls;
+      });
+    });
+    rows.forEach(r => r.nrr = (r.bf ? r.rf * 6 / r.bf : 0) - (r.bb ? r.ra * 6 / r.bb : 0));
+    return rows.sort((a, b) => b.pts - a.pts || b.nrr - a.nrr || b.w - a.w || a.name.localeCompare(b.name));
+  }
+
+  function startInnings(m, bat) { m.innings.push({ bat, balls: [], cur: { s: null, ns: null, bw: null } }); }
+
+  /* Adds one delivery and works out who is on strike next. */
+  function addBall(t, m, ball) {
+    const i = m.innings.length - 1, inn = m.innings[i], c = inn.cur;
+    if (inningsDone(t, m, i) || c.s === null || c.ns === null || c.bw === null) return false;
+    const b = { ...ball, s: c.s, ns: c.ns, bw: c.bw };
+    if (b.t === 'w' && b.out === undefined) b.out = c.s;
+    inn.balls.push(b);
+    let s = c.s, ns = c.ns;
+    if ((b.r || 0) % 2) [s, ns] = [ns, s];
+    if (b.t === 'w') { if (s === b.out) s = null; else ns = null; }
+    const sum = summary(inn);
+    let bw = c.bw;
+    if (legal(b) && sum.balls % 6 === 0) { [s, ns] = [ns, s]; bw = null; }
+    inn.cur = { s, ns, bw };
+    return true;
+  }
+
+  function undo(m) {
+    m.nr = false;
+    let inn = m.innings[m.innings.length - 1];
+    if (!inn) return;
+    if (inn.ended) { inn.ended = false; return; }
+    if (!inn.balls.length) { m.innings.pop(); return; }
+    const b = inn.balls.pop();
+    inn.cur = { s: b.s, ns: b.ns, bw: b.bw };
+  }
+
+  const api = { normalize, schedule, summary, overs, inningsDone, result, status, table, startInnings, addBall, undo, maxWickets, legal };
+  if (typeof module !== 'undefined') module.exports = api; else root.Engine = api;
+})(this);
+</script>
+<script>
+/* Share codes. A code holds the database address and the tournament id, using only
+   letters, numbers, dot, dash and underscore so chat apps leave it unchanged. */
+(function (root) {
+  'use strict';
+  function make(db, id) {
+    return 'UKC1.' + btoa(db).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + '.' + id;
+  }
+  /* Accepts a code, a link, a whole chat message, or the old version 1.0 link. */
+  function read(text) {
+    const s = String(text || '').replace(/[\s​-‏⁠﻿]+/g, '');
+    let m = s.match(/UKC1\.([A-Za-z0-9_-]+)\.([a-f0-9]{24})/i);
+    if (m) {
+      try { return { db: atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), id: m[2].toLowerCase() }; }
+      catch (e) { return null; }
+    }
+    m = s.replace(/%3A/gi, ':').replace(/%2F/gi, '/').match(/#\/w\/(https?:\/\/[a-z0-9.:-]+)\/([a-f0-9]{24})/i);
+    return m ? { db: m[1].toLowerCase(), id: m[2].toLowerCase() } : null;
+  }
+  /* Explains what is wrong with text that could not be read. */
+  function problem(text) {
+    const s = String(text || '').trim();
+    if (!s) return 'Paste the code first';
+    if (/firebaseio\.com|firebasedatabase\.app|console\.firebase/i.test(s) && !/UKC1|#\/w\//i.test(s))
+      return 'That is a Firebase address, not a share code. The organiser gets the code from the Share button.';
+    if (/UKC1|#\/[wc]\//i.test(s)) return 'The code is incomplete. Copy the whole message and paste it again.';
+    return 'That is not a share code. It starts with UKC1. The organiser gets it from the Share button.';
+  }
+  const api = { make, read, problem };
+  if (typeof module !== 'undefined') module.exports = api; else root.Code = api;
+})(this);
+</script>
+<script>
+/* Local storage, Firebase login (REST) and live database (REST + streaming). */
+(function () {
+  'use strict';
+  const KEY = 'ukc.v1';
+  let data;
+  try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { data = null; }
+  data = Object.assign({ tours: {}, cfg: {}, auth: null, dirty: {}, watched: {} }, data || {});
+  Object.values(data.tours).forEach(Engine.normalize);
+  const store = () => localStorage.setItem(KEY, JSON.stringify(data));
+  const hosted = () => location.protocol === 'https:' || (window.UKC_TEST && location.protocol === 'http:')
+    ? (location.origin + location.pathname).replace(/(index\.html)?\/*$/, '') : '';
+  const cfg = () => {
+    const d = (window.UKC_TEST ? window.UKC_TEST.config : window.UKC_CONFIG) || {}, c = data.cfg;
+    return { db: (d.db || c.db || '').replace(/\/+$/, ''), key: d.key || c.key || '', site: hosted() || c.site || d.site || '' };
+  };
+  /* Only Firebase addresses are accepted, including from shared links. */
+  const validDb = u => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)?\.(firebaseio\.com|firebasedatabase\.app)$/.test(u) ||
+    (!!window.UKC_TEST && /^http:\/\/127\.0\.0\.1:\d+$/.test(u));
+  const authBase = () => window.UKC_TEST ? window.UKC_TEST.auth : 'https://identitytoolkit.googleapis.com/v1';
+  const tokenBase = () => window.UKC_TEST ? window.UKC_TEST.token : 'https://securetoken.googleapis.com/v1';
+
+  const FRIENDLY = {
+    EMAIL_EXISTS: 'This email already has an account. Press Sign in.',
+    INVALID_LOGIN_CREDENTIALS: 'Wrong email or password.',
+    INVALID_EMAIL: 'That email address is not valid.',
+    WEAK_PASSWORD: 'Password must be at least 6 characters.',
+    OPERATION_NOT_ALLOWED: 'Turn on Email/Password in Firebase Authentication.',
+    PASSWORD_LOGIN_DISABLED: 'Turn on Email/Password in Firebase Authentication.',
+    CONFIGURATION_NOT_FOUND: 'Open Authentication in Firebase, press Get started, then turn on Email/Password.',
+    'API key not valid': 'The Web API key is wrong. Copy it again from Project settings.'
+  };
+  const friendly = m => FRIENDLY[Object.keys(FRIENDLY).find(k => m.includes(k))] || m;
+  const get = (url, opts) => fetch(url, opts).catch(() => { throw new Error('Cannot connect. Check your internet and the Database URL.'); });
+
+  async function post(url, body, form) {
+    const r = await get(url, { method: 'POST',
+      headers: { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' },
+      body: form ? new URLSearchParams(body).toString() : JSON.stringify(body) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(friendly((j.error && j.error.message) || 'Request failed'));
+    return j;
+  }
+  async function signIn(email, password, create) {
+    if (!cfg().key) throw new Error('Add your Firebase details in Setup first');
+    const j = await post(`${authBase()}/accounts:${create ? 'signUp' : 'signInWithPassword'}?key=${encodeURIComponent(cfg().key)}`,
+      { email, password, returnSecureToken: true });
+    data.auth = { uid: j.localId, email: j.email, token: j.idToken, refresh: j.refreshToken, exp: Date.now() + (j.expiresIn - 60) * 1000 };
+    store(); flush();
+  }
+  const signOut = () => { data.auth = null; store(); };
+  async function token() {
+    const a = data.auth;
+    if (!a) throw new Error('Sign in first');
+    if (Date.now() > a.exp) {
+      const j = await post(`${tokenBase()}/token?key=${encodeURIComponent(cfg().key)}`,
+        { grant_type: 'refresh_token', refresh_token: a.refresh }, true);
+      Object.assign(a, { token: j.id_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000 });
+      store();
+    }
+    return a.token;
+  }
+  async function db(base, path, method, body) {
+    if (!validDb(base)) throw new Error('That is not a Firebase database address');
+    const q = method || path.startsWith('users/') ? '?auth=' + encodeURIComponent(await token()) : '';
+    const r = await get(`${base}/${path}.json${q}`, { method: method || 'GET', body: body === undefined ? undefined : JSON.stringify(body) });
+    if (!r.ok) throw Object.assign(new Error(r.status === 401 || r.status === 403 ? 'Permission denied. Check your database rules.'
+      : r.status === 404 ? 'Database not found. Check the Database URL.' : 'Database error ' + r.status), { status: r.status });
+    return r.json();
+  }
+
+  /* Changes are saved on the phone first, then uploaded. Failed uploads retry. */
+  let busy = false, onState = () => {};
+  const state = { error: '' };
+  function save(t, mid) {
+    t.rev = (t.rev || 0) + 1;
+    data.tours[t.id] = t;
+    if (t.owner) {
+      const d = data.dirty[t.id] = data.dirty[t.id] || {};
+      d[mid || '*'] = t.rev;
+    }
+    store(); flush();
+  }
+  async function flush() {
+    if (busy) return;
+    busy = true;
+    try {
+      for (let again = true; again;) {
+        again = false;
+        for (const id of Object.keys(data.dirty)) {
+          const t = data.tours[id], d = data.dirty[id];
+          if (!t) { delete data.dirty[id]; continue; }
+          if (!data.auth || data.auth.uid !== t.owner) continue;
+          for (const k of Object.keys(d)) {
+            const rev = d[k];
+            if (k === '*') {
+              await db(t.db, 'tournaments/' + id, 'PUT', t);
+              await db(t.db, `users/${t.owner}/tournaments/${id}`, 'PUT', t.name);
+            } else await db(t.db, `tournaments/${id}/matches/${k}`, 'PUT', t.matches[k]);
+            if (d[k] === rev) delete d[k]; else again = true;
+          }
+          if (!Object.keys(d).length) delete data.dirty[id];
+          store();
+        }
+      }
+      state.error = '';
+    } catch (e) { state.error = e.message; }
+    busy = false;
+    onState();
+  }
+  async function publish(t) {
+    if (!validDb(cfg().db)) throw new Error('Add your Firebase database address in Setup');
+    await token();
+    t.owner = data.auth.uid; t.db = cfg().db;
+    save(t);
+    while (busy) await new Promise(r => setTimeout(r, 100));
+    await flush();
+    if (state.error) throw new Error(state.error);
+  }
+  async function restore() {
+    const base = cfg().db, uid = data.auth.uid;
+    const list = await db(base, `users/${uid}/tournaments`, null) || {};
+    for (const id of Object.keys(list)) {
+      if (data.dirty[id]) continue;
+      const t = await db(base, 'tournaments/' + id);
+      if (t) data.tours[id] = Engine.normalize(t);
+    }
+    store();
+  }
+  async function remove(t) {
+    if (t.owner) {
+      if (!data.auth || data.auth.uid !== t.owner) throw new Error('Sign in as the organiser first');
+      await db(t.db, 'tournaments/' + t.id, 'DELETE');
+      await db(t.db, `users/${t.owner}/tournaments/${t.id}`, 'DELETE');
+    }
+    delete data.tours[t.id]; delete data.dirty[t.id]; store();
+  }
+
+  /* Checks the database address, the rules and, when signed in, saving. */
+  async function check() {
+    const base = cfg().db, out = [];
+    if (!base) throw new Error('Enter the Database URL first');
+    await db(base, 'tournaments/connection-test');
+    out.push('✓ Database found, and viewers can read');
+    let open = false;
+    try { await db(base, ''); open = true; } catch (e) { if (e.status !== 401 && e.status !== 403) throw e; }
+    if (open) throw new Error('Your rules let anyone read everything. Paste the app rules in Firebase and press Publish.');
+    if (!data.auth) { out.push('Now create an account or sign in below, then test again'); return out; }
+    const path = 'tournaments/test-' + data.auth.uid;
+    await db(base, path, 'PUT', { owner: data.auth.uid });
+    await db(base, path, 'DELETE');
+    out.push('✓ Your account can save scores. Sharing is ready.');
+    return out;
+  }
+
+  /* Live view: the database pushes every change to the viewer. */
+  function watch(base, id, onData, onStatus) {
+    if (!validDb(base) || !/^[\w-]+$/.test(id)) { onStatus('This link is not valid'); return () => {}; }
+    let tree = null;
+    const es = new EventSource(`${base}/tournaments/${id}.json`);
+    const apply = (e, patch) => {
+      const msg = JSON.parse(e.data);
+      const keys = msg.path.split('/').filter(Boolean);
+      const root = { r: tree };
+      const set = (ks, v) => {
+        let o = root, k = 'r';
+        for (const next of ks) { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; o = o[k]; k = next; }
+        if (v === null) delete o[k]; else o[k] = v;
+      };
+      if (patch) Object.keys(msg.data).forEach(p => set(keys.concat(p.split('/')), msg.data[p]));
+      else set(keys, msg.data);
+      tree = root.r || null;
+      onData(tree && Engine.normalize(JSON.parse(JSON.stringify(tree))));
+      onStatus('');
+    };
+    es.addEventListener('put', e => apply(e, false));
+    es.addEventListener('patch', e => apply(e, true));
+    es.addEventListener('cancel', () => onStatus('Access was refused by the database'));
+    es.onerror = () => onStatus('Connection lost. Reconnecting…');
+    return () => es.close();
+  }
+
+  window.addEventListener('online', flush);
+  setInterval(() => { if (Object.keys(data.dirty).length) flush(); }, 5000);
+  window.Sync = { hosted, check, data, store, cfg, validDb, signIn, signOut, save, flush, publish, restore, remove, watch, state,
+    set onState(f) { onState = f; } };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  const E = Engine, S = Sync, $ = s => document.querySelector(s);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let tab = 'matches', live = null, handlers = {};
+
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3500); }
+  function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; }
+  function modal(html, wire) {
+    const m = $('#modal'); m.innerHTML = `<div class="sheet">${html}<button class="alt" data-close>Cancel</button></div>`; m.hidden = false;
+    m.querySelector('[data-close]').onclick = closeModal; wire(m);
+  }
+  function choose(title, options, done) {
+    modal(`<h3>${esc(title)}</h3>` + options.map((o, i) => `<button class="alt" data-i="${i}">${esc(o[0])}</button>`).join(''),
+      m => m.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { closeModal(); done(options[b.dataset.i][1]); }));
+  }
+  const confirmBox = (title, done) => choose(title, [['Yes', true]], done);
+  function header(title, back, right) {
+    $('#top').innerHTML = (back !== null ? '<button id="back" aria-label="Back">←</button>' : '') + `<h1>${esc(title)}</h1>` + (right || '');
+    if (back !== null) $('#back').onclick = () => location.replace(back);
+  }
+  function view(html, h) { $('#app').innerHTML = html; handlers = h || {}; }
+  document.addEventListener('click', ev => {
+    const el = ev.target.closest('[data-do]');
+    if (el && handlers[el.dataset.do]) handlers[el.dataset.do](el.dataset.v);
+  });
+
+  const isAdmin = t => !t.owner || !!(S.data.auth && S.data.auth.uid === t.owner);
+
+  const watchRoute = c => `#/w/${encodeURIComponent(c.db)}/${c.id}`;
+
+  /* ---------- home ---------- */
+  function home() {
+    const mine = Object.values(S.data.tours).sort((a, b) => b.created - a.created);
+    const seen = Object.entries(S.data.watched);
+    header('Umair Khan Cricket', null, '<button data-do="setup">Account</button>');
+    view(`<a class="btn" href="#/new">+ New tournament</a>
+      <h2>My tournaments</h2>${mine.map(t => `<a class="card" href="#/t/${esc(t.id)}"><b>${esc(t.name)}</b>
+        <div class="mut">${t.teams.length} teams · ${+t.overs} overs · ${t.owner ? 'Shared online' : 'On this phone only'}</div></a>`).join('') || '<div class="card mut">No tournaments yet.</div>'}
+      <h2>Watch a live score</h2><div class="card">
+        <label for="code">Paste the code, link or whole message you received (no login needed)</label><textarea id="code" rows="3" autocapitalize="off" spellcheck="false"></textarea>
+        <button data-do="join">Watch as guest</button></div>
+      ${seen.map(([h, n]) => `<a class="card" href="${esc(h)}"><b>${esc(n)}</b><div class="mut">Watching</div></a>`).join('')}`,
+    { setup: () => location.hash = '#/setup', join: () => {
+      const text = $('#code').value, c = Code.read(text);
+      if (c) location.hash = watchRoute(c); else toast(Code.problem(text));
+    } });
+  }
+
+  /* ---------- setup and account ---------- */
+  function setup() {
+    const c = S.cfg(), a = S.data.auth;
+    header('Account', '#/');
+    view(`<div class="card"><b>Online database</b><div class="mut">Already connected inside the app. Create your account or sign in below, then test.</div>
+        <button class="alt" data-do="check">Test connection</button><div id="result" class="mut"></div></div>
+      <div class="card" ${S.hosted() ? 'hidden' : ''}><label for="site">Viewer website (optional, leave empty)</label><input id="site" autocapitalize="off" spellcheck="false" value="${esc(c.site)}">
+        <button class="alt" data-do="save">Save website</button></div>
+      <div class="card"><b>Account</b>${a ? `<div class="mut">Signed in as ${esc(a.email)}</div>
+          <button data-do="restore">Load my online tournaments</button><button class="alt" data-do="out">Sign out</button>`
+        : `<label for="em">Email</label><input id="em" type="email"><label for="pw">Password (6+ characters)</label><input id="pw" type="password">
+          <button data-do="in">Sign in</button><button class="alt" data-do="up">Create account</button>
+          <div class="mut">Viewers can stay as guests.</div>`}</div><div class="mut">Version 1.2</div>`,
+    {
+      save: () => { if (keep()) toast('Saved'); },
+      check: () => {
+        const out = $('#result'); out.textContent = 'Testing…';
+        S.check().then(lines => out.innerHTML = lines.map(x => `<div>${esc(x)}</div>`).join(''), e => out.textContent = '✗ ' + e.message);
+      },
+      in: () => auth(false), up: () => auth(true),
+      out: () => { S.signOut(); setup(); },
+      restore: () => S.restore().then(() => toast('Tournaments loaded'), e => toast(e.message))
+    });
+    function keep() {
+      if (S.hosted()) return true;
+      const site = $('#site').value.replace(/\s/g, '').replace(/\/+$/, '').replace(/^https:/i, 'https:');
+      if (site && !/^https:\/\//.test(site)) { toast('Viewer website must start with https://'); return false; }
+      S.data.cfg = { site }; S.store(); return true;
+    }
+    function auth(create) { if (keep()) S.signIn($('#em').value.trim(), $('#pw').value, create).then(() => { setup(); toast('Signed in'); return S.restore(); }).catch(e => toast(e.message)); }
+  }
+
+  /* ---------- create ---------- */
+  function create() {
+    let n = 0;
+    header('New tournament', '#/');
+    view(`<div class="card"><label for="name">Tournament name</label><input id="name" maxlength="60">
+        <label for="overs">Overs per innings</label><input id="overs" type="number" min="1" max="50" value="6">
+        <label for="dbl">Fixtures</label><select id="dbl"><option value="">Each team plays every other once</option><option value="1">Twice (home and away)</option></select></div>
+      <div id="teams"></div><button class="alt" data-do="add">+ Add team</button><button data-do="make">Create and generate schedule</button>`,
+    { add, make });
+    add(); add();
+    function add() {
+      if (n >= 16) return toast('Up to 16 teams');
+      n++;
+      $('#teams').insertAdjacentHTML('beforeend', `<div class="card team"><label>Team ${n} name</label><input class="tn" maxlength="40">
+        <label>Players, one per line (blank = 11 numbered players)</label><textarea class="tp" rows="4"></textarea></div>`);
+    }
+    function make() {
+      const name = $('#name').value.trim(), overs = Number($('#overs').value);
+      if (!name) return toast('Enter a tournament name');
+      if (!Number.isInteger(overs) || overs < 1 || overs > 50) return toast('Overs must be 1 to 50');
+      const teams = [];
+      for (const card of document.querySelectorAll('.team')) {
+        const tn = card.querySelector('.tn').value.trim();
+        let players = card.querySelector('.tp').value.split('\n').map(x => x.trim().slice(0, 40)).filter(Boolean);
+        if (!tn && !players.length) continue;
+        if (!tn) return toast('Every team needs a name');
+        if (!players.length) players = Array.from({ length: 11 }, (_, i) => 'Player ' + (i + 1));
+        if (players.length < 2) return toast(tn + ' needs at least 2 players');
+        teams.push({ name: tn, players });
+      }
+      if (teams.length < 2) return toast('Add at least 2 teams');
+      if (new Set(teams.map(t => t.name.toLowerCase())).size < teams.length) return toast('Team names must be different');
+      const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+      const t = { id, name, overs, teams, created: Date.now(), matches: E.schedule(teams.length, !!$('#dbl').value) };
+      S.save(t); tab = 'matches'; location.hash = '#/t/' + id;
+    }
+  }
+
+  /* ---------- tournament ---------- */
+  const scoreLine = (t, m, i) => { const s = E.summary(m.innings[i]); return `${s.runs}/${s.wkts} (${E.overs(s.balls)})`; };
+  function teamScore(t, m, team) {
+    const i = m.innings.findIndex(x => x.bat === team);
+    return i < 0 ? '' : scoreLine(t, m, i);
+  }
+  function tournament(t, base, admin, back, note) {
+    header(t.name, back, base.startsWith('#/w/') || admin ? '<button data-do="share">Share</button>' : '');
+    const ms = Object.values(t.matches).sort((a, b) => a.n - b.n);
+    let body = '';
+    if (tab === 'matches') {
+      let round = 0;
+      body = ms.map(m => {
+        const st = E.status(t, m), r = E.result(t, m);
+        const head = m.round !== round ? `<h2>Round ${round = +m.round}</h2>` : '';
+        return head + `<a class="card" href="${esc(base)}/m/${esc(m.id)}"><div class="row"><span class="mut">Match ${+m.n}</span>
+          <span class="pill ${st}">${{ next: 'UPCOMING', live: 'LIVE', done: 'RESULT' }[st]}</span></div>
+          ${[m.a, m.b].map(x => `<div class="row"><b>${esc(t.teams[x].name)}</b><span>${teamScore(t, m, x)}</span></div>`).join('')}
+          ${r.done ? `<div class="mut">${esc(r.text)}</div>` : ''}</a>`;
+      }).join('');
+    } else if (tab === 'table') {
+      body = `<div class="card"><table><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>NR</th><th>Pts</th><th>NRR</th></tr>
+        ${E.table(t).map(r => `<tr><td>${esc(r.name)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td>${r.t}</td><td>${r.nr}</td><td><b>${r.pts}</b></td><td>${r.nrr.toFixed(3)}</td></tr>`).join('')}</table></div>`;
+    } else {
+      body = t.teams.map((x, i) => `<div class="card"><b>${esc(x.name)}</b><div class="mut">${x.players.map(esc).join(', ')}</div>
+        ${admin ? `<button class="alt" data-do="addp" data-v="${i}">Add player</button>` : ''}</div>`).join('') +
+        (admin ? '<button class="danger" data-do="del">Delete tournament</button>' : '');
+    }
+    view(`${note ? `<div class="card mut">${esc(note)}</div>` : ''}
+      <div class="tabs">${['matches', 'table', 'teams'].map(k => `<button class="${tab === k ? 'on' : ''}" data-do="tab" data-v="${k}">${{ matches: 'Matches', table: 'Points table', teams: 'Teams' }[k]}</button>`).join('')}</div>${body}`,
+    {
+      tab: v => { tab = v; render(); },
+      share: () => share(t, base),
+      addp: i => modal('<h3>Add player</h3><input id="pn" maxlength="40"><button id="ok">Add</button>', box => box.querySelector('#ok').onclick = () => {
+        const v = box.querySelector('#pn').value.trim(); if (!v) return;
+        t.teams[i].players.push(v); S.save(t); closeModal(); render();
+      }),
+      del: () => confirmBox('Delete this tournament and its online copy?', () => S.remove(t).then(() => location.hash = '#/', e => toast(e.message)))
+    });
+  }
+
+  async function share(t, base) {
+    if (!base.startsWith('#/w/')) {
+      if (!t.owner) {
+        if (!S.cfg().db || !S.data.auth) { toast('Sign in first, then press Share again'); location.hash = '#/setup'; return; }
+        try { toast('Putting tournament online…'); await S.publish(t); render(); }
+        catch (e) { t.owner = t.db = undefined; delete S.data.dirty[t.id]; S.data.tours[t.id] = t; S.store(); return toast(e.message); }
+      }
+      base = watchRoute({ db: t.db, id: t.id });
+    }
+    const p = base.split('/'), code = Code.make(decodeURIComponent(p[2]), p[3]);
+    const site = S.cfg().site, link = site ? `${site}/#/c/${code}` : '';
+    const text = link ? `Watch ${t.name} live: ${link}` : `Watch ${t.name} live. In the Umair Khan Cricket app, paste this code:\n${code}`;
+    const waiting = S.data.dirty[t.id] ? `<div class="card mut">Some scores are not uploaded yet. ${esc(S.state.error)}</div>` : '';
+    const main = link || code, what = link ? 'link' : 'code';
+    modal(`<h3>Share live score</h3>${waiting}<label>Share ${what}</label><textarea id="lk" rows="4" readonly>${esc(main)}</textarea>
+      <a class="btn" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Send on WhatsApp</a><button id="cp">Copy ${what}</button>
+      ${navigator.share ? '<button class="alt" id="more">Share another way</button>' : ''}`,
+    box => {
+      const old = () => { box.querySelector('#lk').select(); document.execCommand('copy'); toast('Copied'); };
+      box.querySelector('#cp').onclick = () => navigator.clipboard ? navigator.clipboard.writeText(main).then(() => toast('Copied'), old) : old();
+      const more = box.querySelector('#more');
+      if (more) more.onclick = () => navigator.share({ text }).catch(() => {});
+    });
+  }
+
+  /* ---------- match ---------- */
+  function scorecard(t, m, i) {
+    const inn = m.innings[i], s = E.summary(inn), bat = t.teams[inn.bat], field = t.teams[inn.bat === m.a ? m.b : m.a];
+    const how = o => !o ? 'not out' : o.how === 'run out' ? 'run out' : `${o.how}${o.bw !== null ? ' · b ' + field.players[o.bw] : ''}`;
+    const x = s.extras;
+    return `<div class="card"><div class="row"><b>${esc(bat.name)}</b><b>${scoreLine(t, m, i)}</b></div>
+      <table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>${s.order.map(p => { const b = s.bat[p]; return `<tr><td>${esc(bat.players[p])}<div class="mut">${esc(how(b.out))}</div></td><td><b>${b.r}</b></td><td>${b.b}</td><td>${b.f}</td><td>${b.x}</td><td>${b.b ? (b.r * 100 / b.b).toFixed(0) : '-'}</td></tr>`; }).join('')}</table>
+      <div class="mut">Extras ${x.wd + x.nb + x.b + x.lb} (wd ${x.wd}, nb ${x.nb}, b ${x.b}, lb ${x.lb})</div>
+      <table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr>${s.bowlOrder.map(p => { const b = s.bowl[p]; return `<tr><td>${esc(field.players[p])}</td><td>${E.overs(b.balls)}</td><td>${b.m}</td><td>${b.r}</td><td><b>${b.w}</b></td><td>${b.balls ? (b.r * 6 / b.balls).toFixed(1) : '-'}</td></tr>`; }).join('')}</table>
+      ${s.fow.length ? `<div class="mut">Fall of wickets: ${s.fow.map(f => `${f.runs}/${f.wkt} ${esc(bat.players[f.p])} (${E.overs(f.balls)})`).join(', ')}</div>` : ''}</div>`;
+  }
+
+  function match(t, mid, admin, back, note) {
+    const m = t.matches[mid];
+    if (!m) { header('Match', back); return view('<div class="card">Match not found.</div>'); }
+    header(`Match ${+m.n}`, back);
+    const A = t.teams[m.a].name, B = t.teams[m.b].name;
+    const i = m.innings.length - 1, inn = m.innings[i], res = E.result(t, m);
+    const done = inn && E.inningsDone(t, m, i);
+    const save = () => { S.save(t, mid); render(); };
+    let html = note ? `<div class="card mut">${esc(note)}</div>` : '';
+    if (!inn) {
+      html += `<div class="card"><b>${esc(A)} v ${esc(B)}</b><div class="mut">${+t.overs}-over match · not started</div>
+        ${res.done ? `<div>${esc(res.text)}</div>` : ''}
+        ${admin && !res.done ? `<h2>Who bats first?</h2><button data-do="start" data-v="${m.a}">${esc(A)}</button><button data-do="start" data-v="${m.b}">${esc(B)}</button><button class="danger" data-do="nr">Abandon (no result)</button>` : ''}
+        ${admin && res.done ? '<button class="alt" data-do="undo">Undo no result</button>' : ''}</div>`;
+    } else {
+      const s = E.summary(inn), bat = t.teams[inn.bat], fieldId = inn.bat === m.a ? m.b : m.a, field = t.teams[fieldId], c = inn.cur;
+      const rr = s.balls ? (s.runs * 6 / s.balls).toFixed(2) : '0.00';
+      let chase = '';
+      if (i === 1) {
+        const target = E.summary(m.innings[0]).runs + 1;
+        chase = `<div>Target ${target}${res.done ? '' : ` · need ${Math.max(0, target - s.runs)} from ${t.overs * 6 - s.balls} balls`}</div>`;
+      }
+      const batLine = (p, strike) => p === null ? '' : `<div class="row"><span>${esc(bat.players[p])}${strike ? ' *' : ''}</span><span>${s.bat[p] ? s.bat[p].r : 0} (${s.bat[p] ? s.bat[p].b : 0})</span></div>`;
+      const thisOver = s.overs[c.bw === null && s.balls ? Math.ceil(s.balls / 6) - 1 : Math.floor(s.balls / 6)] || [];
+      html += `<div class="score"><div class="mut">${esc(A)} v ${esc(B)} · ${+t.overs}-over match</div><div>${esc(bat.name)}</div>
+        <div class="big">${s.runs}/${s.wkts}</div><div>Overs ${E.overs(s.balls)} · Run rate ${rr}</div>${chase}
+        ${res.done ? `<h3>${esc(res.text)}</h3>` : done ? '<h3>Innings complete</h3>' : `<hr>${batLine(c.s, true)}${batLine(c.ns)}
+        ${c.bw === null ? '' : `<div class="mut">Bowling: ${esc(field.players[c.bw])} ${s.bowl[c.bw] ? `${E.overs(s.bowl[c.bw].balls)}-${s.bowl[c.bw].r}-${s.bowl[c.bw].w}` : ''}</div>`}`}
+        ${s.freeHit && !done ? '<div><b>FREE HIT</b></div>' : ''}<div class="balls">${thisOver.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`;
+      if (admin) {
+        if (!done && !res.done) {
+          const need = c.s === null ? 's' : c.ns === null ? 'ns' : c.bw === null ? 'bw' : null;
+          if (need) html += `<button data-do="pick" data-v="${need}">${{ s: 'Choose striker', ns: 'Choose non-striker', bw: 'Choose bowler' }[need]}</button>`;
+          else html += `<div class="pad">${[0, 1, 2, 3, 4, 6].map(r => `<button class="${r === 4 ? 'four' : r === 6 ? 'six' : ''}" data-do="run" data-v="${r}">${r}</button>`).join('')}
+            <button class="w" data-do="wicket">W</button><button class="x" data-do="undo">Undo</button>
+            <button class="x" data-do="ex" data-v="wd">Wide</button><button class="x" data-do="ex" data-v="nb">No-ball</button>
+            <button class="x" data-do="ex" data-v="b">Bye</button><button class="x" data-do="ex" data-v="lb">Leg bye</button></div>
+            <button class="alt" data-do="swap">Swap strike</button><button class="alt" data-do="pick" data-v="bw">Change bowler</button>`;
+          if (need) html += '<button class="alt" data-do="undo">Undo</button>';
+          html += '<button class="alt" data-do="end">End innings</button><button class="danger" data-do="nr">Abandon (no result)</button>';
+        } else {
+          if (i === 0 && !res.done) html += '<button data-do="second">Start second innings</button>';
+          html += '<button class="alt" data-do="undo">Undo last action</button>';
+        }
+        if (S.state.error && t.owner) html += `<div class="card mut">Not uploaded yet: ${esc(S.state.error)}. Scores are safe on this phone and will retry.</div>`;
+        else if (t.owner) html += `<div class="mut">${S.data.dirty[t.id] ? 'Uploading…' : 'Live viewers are up to date.'}</div>`;
+      }
+      html += '<h2>Scorecard</h2>' + m.innings.map((_, k) => scorecard(t, m, k)).join('');
+    }
+    const add = ball => { if (E.addBall(t, m, ball)) save(); };
+    view(html, {
+      start: v => { E.startInnings(m, +v); save(); },
+      second: () => { E.startInnings(m, inn.bat === m.a ? m.b : m.a); save(); },
+      run: v => add({ t: 'run', r: +v }),
+      ex: k => {
+        const title = { wd: 'Wide: extra runs run', nb: 'No-ball: runs off the bat', b: 'Byes', lb: 'Leg byes' }[k];
+        const runs = k === 'b' || k === 'lb' ? [1, 2, 3, 4] : [0, 1, 2, 3, 4, 6];
+        choose(title, runs.map(r => [String(r), r]), r => add({ t: k, r }));
+      },
+      swap: () => { [inn.cur.s, inn.cur.ns] = [inn.cur.ns, inn.cur.s]; save(); },
+      undo: () => { E.undo(m); save(); },
+      end: () => confirmBox('End this innings now?', () => { inn.ended = true; save(); }),
+      nr: () => confirmBox('Abandon match with no result?', () => { m.nr = true; save(); }),
+      pick: role => {
+        const c = inn.cur, s = E.summary(inn);
+        const bowling = role === 'bw', squad = bowling ? t.teams[inn.bat === m.a ? m.b : m.a].players : t.teams[inn.bat].players;
+        const lastBall = inn.balls[inn.balls.length - 1];
+        const list = squad.map((p, k) => [p, k]).filter(([, k]) => bowling
+          ? !(lastBall && s.balls % 6 === 0 && lastBall.bw === k)
+          : !(s.bat[k] && s.bat[k].out) && k !== c.s && k !== c.ns);
+        choose({ s: 'Choose striker', ns: 'Choose non-striker', bw: 'Choose bowler' }[role], list, k => { c[role] = k; save(); });
+      },
+      wicket: () => {
+        const free = E.summary(inn).freeHit, c = inn.cur, names = t.teams[inn.bat].players;
+        const kinds = d => d === 'nb' || (free && d !== 'wd') ? ['run out'] : d === 'wd' ? (free ? ['run out'] : ['run out', 'stumped', 'hit wicket'])
+          : ['bowled', 'caught', 'lbw', 'run out', 'stumped', 'hit wicket'];
+        choose('Wicket on which delivery?', [['Normal ball', ''], ['Wide', 'wd'], ['No-ball', 'nb']], d =>
+          choose('How out?', kinds(d).map(k => [k, k]), how => {
+            if (how !== 'run out') return add({ t: 'w', how, d, r: 0, out: c.s });
+            choose('Who is run out?', [[names[c.s], c.s], [names[c.ns], c.ns]], out =>
+              choose('Runs completed', [0, 1, 2, 3].map(r => [String(r), r]), r => add({ t: 'w', how, d, r, out })));
+          }));
+      }
+    });
+  }
+
+  /* ---------- routing ---------- */
+  function stopLive() { if (live) { live.stop(); live = null; } }
+  function render() {
+    const p = location.hash.slice(2).split('/');
+    if (p[0] === 'c' || (p[0] === 'w' && !/^[a-f0-9]{24}$/.test(p[2]))) {
+      const c = Code.read(location.hash);
+      if (c) return location.replace(watchRoute(c));
+      toast(Code.problem(location.hash)); return location.replace('#/');
+    }
+    if (p[0] === 'w' && p[2]) {
+      let dbUrl = '';
+      try { dbUrl = decodeURIComponent(p[1]); } catch (e) { /* bad link */ }
+      const key = dbUrl + '|' + p[2], base = `#/w/${p[1]}/${p[2]}`;
+      if (!live || live.key !== key) {
+        stopLive();
+        const L = live = { key, t: undefined, note: 'Connecting…', stop: () => {} };
+        L.stop = S.watch(dbUrl, p[2], t => {
+          L.t = t;
+          if (t && S.data.watched[base] !== t.name) { S.data.watched[base] = t.name; S.store(); }
+          if (live === L) render();
+        }, note => { L.note = note; if (live === L) render(); });
+        if (live !== L) return;
+      }
+      if (!live.t) { header('Live score', '#/'); return view(`<div class="card">${esc(live.t === null ? 'This tournament is no longer available.' : live.note || 'Connecting…')}</div>`); }
+      return p[3] === 'm' ? match(live.t, p[4], false, base, live.note) : tournament(live.t, base, false, '#/', live.note);
+    }
+    stopLive();
+    if (p[0] === 'new') return create();
+    if (p[0] === 'setup') return setup();
+    if (p[0] === 't' && S.data.tours[p[1]]) {
+      const t = S.data.tours[p[1]], base = '#/t/' + t.id, admin = isAdmin(t);
+      const note = admin ? '' : 'View only. Sign in as the organiser to change scores.';
+      return p[2] === 'm' ? match(t, p[3], admin, base, note) : tournament(t, base, admin, '#/', note);
+    }
+    home();
+  }
+  window.addEventListener('hashchange', () => { closeModal(); window.scrollTo(0, 0); render(); });
+  S.onState = () => { if (/^#\/t\/\w+\/m\//.test(location.hash) && $('#modal').hidden) render(); };
+  render();
+})();
+</script>
+</body></html>

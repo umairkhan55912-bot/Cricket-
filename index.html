@@ -17,7 +17,7 @@ a{color:inherit}
 header{position:sticky;top:0;z-index:2;background:linear-gradient(100deg,var(--gd),var(--g));color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));border-bottom:3px solid var(--gold)}
 header h1{font-size:18px;margin:0;flex:1}header button{background:transparent;color:#fff;border:0;padding:6px 8px;width:auto;margin:0}
 main,#video{max-width:560px;margin:0 auto}main{padding:14px 14px 40px}
-#video:not(:empty){padding:12px 14px 0}.frame{position:relative;padding-top:56.25%;margin-top:6px;background:#000;border-radius:14px;overflow:hidden}.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#video:not(:empty){position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:1;padding:8px 14px 4px;background:var(--bg)}.frame{position:relative;padding-top:56.25%;margin-top:6px;background:#000;border-radius:14px;overflow:hidden}.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 h2{font-size:15px;color:var(--mut);margin:20px 4px 8px}h4{margin:12px 0 4px;font-size:14px}
 .card{background:var(--c);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px #1216360a}
 a.card{display:block;text-decoration:none}.card.match.live{border-left:4px solid var(--red)}.card.match.done{border-left:4px solid var(--gold)}
@@ -62,6 +62,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;
 .compact .bowler{padding:6px 10px;margin-top:4px}.compact .face{width:30px;height:30px}.compact .balls{margin-top:6px}
 .btn.guest{background:var(--gold);border-color:var(--gold);color:#241a00;font-size:20px;padding:16px;margin-top:0}.btn.guest small{display:block;font-size:13px;font-weight:500}
 .link{color:var(--g);font-weight:600;text-decoration:underline}
+.small{display:block;text-align:right;font-size:12px;color:var(--mut);padding:4px 2px}
+body.solo{background:#000}body.solo iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+/* phone turned sideways: video on the left, scorecard on the right */
+@media (orientation:landscape) and (min-width:600px){
+body.watching{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}body.watching header{grid-column:1/-1}
+body.watching #video,body.watching main{width:100%;max-width:none}}
 </style>
 </head><body>
 <header id="top"></header>
@@ -308,7 +314,10 @@ window.UKC_CONFIG = {
     return { bat, bowl };
   }
 
-  const api = { playerInMatch, partnerships, playerStats, normalize, schedule, summary, overs, inningsDone, result, status, table, startInnings, addBall, undo, maxWickets, legal };
+  /* Live for guests: being scored, or marked as live video and not finished. */
+  const isLive = (t, m) => status(t, m) === 'live' || (!!(m.video && m.video.live) && status(t, m) === 'next');
+
+  const api = { isLive, playerInMatch, partnerships, playerStats, normalize, schedule, summary, overs, inningsDone, result, status, table, startInnings, addBall, undo, maxWickets, legal };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine = api;
 })(this);
 </script>
@@ -500,13 +509,27 @@ window.UKC_CONFIG = {
     try {
       if (t.hidden) await db(t.db, 'featured/' + t.id, 'DELETE');
       else {
-        const live = Object.values(t.matches).find(m => Engine.status(t, m) === 'live');
+        const live = Object.values(t.matches).find(m => Engine.isLive(t, m));
         await db(t.db, 'featured/' + t.id, 'PUT', { name: t.name, updated: Date.now(), live: live ? live.id : '' });
       }
       state.listError = '';
     } catch (e) { state.listError = e.message; }
   }
+  const goodSite = u => typeof u === 'string' && (/^https:\/\/[a-z0-9.-]+(\/[\w.\/-]*)?$/i.test(u) || (!!window.UKC_TEST && /^http:\/\/127\.0\.0\.1:\d+$/.test(u)));
+  async function announceSite() {
+    const t = Object.values(data.tours).find(x => x.owner && data.auth && x.owner === data.auth.uid);
+    if (!goodSite(hosted()) || !data.auth) return;
+    try { await db(t ? t.db : cfg().db, 'featured/site', 'PUT', { url: hosted() }); } catch (e) { state.listError = e.message; }
+  }
+  async function videoSite() {
+    let url = '';
+    try { url = ((await db(cfg().db, 'featured/site')) || {}).url; } catch (e) { /* offline or rules not published */ }
+    if (goodSite(url)) { data.videoSite = url; store(); }
+    else url = data.videoSite || cfg().site;
+    return goodSite(url) ? url.replace(/\/+$/, '') : '';
+  }
   async function listAll() {
+    await announceSite();
     for (const t of Object.values(data.tours)) if (t.owner && !data.dirty[t.id]) await list(t);
   }
   /* Everything a guest may see, newest first. 'seen' avoids downloading unchanged tournaments again. */
@@ -642,7 +665,7 @@ window.UKC_CONFIG = {
 
   window.addEventListener('online', flush);
   setInterval(() => { if (Object.keys(data.dirty).length) flush(); }, 5000);
-  window.Sync = { guest, listAll, hosted, check, data, store, cfg, validDb, signIn, signOut, save, flush, publish, restore, remove, watch, state,
+  window.Sync = { videoSite, guest, listAll, hosted, check, data, store, cfg, validDb, signIn, signOut, save, flush, publish, restore, remove, watch, state,
     set onState(f) { onState = f; } };
 })();
 </script>
@@ -651,6 +674,9 @@ window.UKC_CONFIG = {
   'use strict';
   const E = Engine, S = Sync, M = Media, $ = s => document.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const embed = id => `<iframe src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1" title="Match video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  const solo = location.hash.match(/^#\/player\/([\w-]{11})$/);
+  if (solo) { document.body.className = 'solo'; document.body.innerHTML = embed(solo[1]); return; }
   let tab = 'matches', filter = 'all', live = null, handlers = {}, guestView = null;
 
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3500); }
@@ -700,16 +726,26 @@ window.UKC_CONFIG = {
     input.click();
   }
 
-  /* The video sits outside the score area, so it keeps playing while scores refresh. */
+  /* The video sits outside the score area, so it keeps playing while scores refresh.
+     YouTube refuses players on pages stored inside an app, so the app frames the website's player. */
+  let appSite = null;     // null: not asked yet, '': no website known
   function video(m) {
     const box = $('#video'), v = m && m.video, id = v && M.safeId(v.id);
-    const key = id ? id + (v.live ? 'L' : '') : '';
+    const key = id ? [id, v.live ? 'L' : '', inApk ? appSite : ''].join('|') : '';
+    document.body.classList.toggle('watching', !!id);
+    if (id && inApk && appSite === null) {
+      appSite = undefined;
+      S.videoSite().then(url => { appSite = url; render(); });
+    }
     if (box.dataset.key === key) return;
     box.dataset.key = key;
-    if (!id) { box.innerHTML = ''; return; }
+    if (!id) { box.innerHTML = ''; if (!appSite) appSite = null; return; }
     const badge = v.live ? '<span class="pill live">● LIVE VIDEO</span>' : '<span class="pill">MATCH VIDEO</span>';
-    const link = `<a class="btn alt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${inApk ? 'Watch video on YouTube' : 'Open in YouTube'}</a>`;
-    box.innerHTML = `${badge}${inApk ? '' : `<div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1" title="Match video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`}${link}`;
+    let player;
+    if (!inApk) player = `<div class="frame">${embed(id)}</div>`;
+    else if (appSite) player = `<div class="frame"><iframe src="${esc(appSite)}/#/player/${id}" title="Match video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+    else player = `<div class="card mut">${appSite === '' ? 'Video cannot play here yet. The organiser needs to open the cricket website once while signed in.' : 'Loading video…'}</div>`;
+    box.innerHTML = `${badge}${player}<a class="small" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Video not playing? Open in YouTube</a>`;
   }
 
   const watchRoute = c => `#/w/${encodeURIComponent(c.db)}/${c.id}`;
@@ -746,7 +782,7 @@ window.UKC_CONFIG = {
         : `<label for="em">Email</label><input id="em" type="email"><label for="pw">Password (6+ characters)</label><input id="pw" type="password">
           <button data-do="in">Sign in</button><button class="alt" data-do="up">Create account</button>
           <div class="mut">Viewers can stay as guests.</div>`}</div>      ${a ? `<div class="card"><b>Guest button</b><div class="mut">Publish these rules once in Firebase (Realtime Database > Rules). They let only this account choose what guests see.</div>
-          <textarea id="rules" rows="6" readonly>${esc(Rules.make(a.uid))}</textarea><button data-do="copyrules">Copy rules</button></div>` : ''}<div class="mut">Version 1.4</div>`,
+          <textarea id="rules" rows="6" readonly>${esc(Rules.make(a.uid))}</textarea><button data-do="copyrules">Copy rules</button></div>` : ''}<div class="mut">Version 1.5</div>`,
     {
       save: () => { if (keep()) toast('Saved'); },
       check: () => {
@@ -889,7 +925,7 @@ window.UKC_CONFIG = {
     if (!G.list) return view(`<div class="card">${esc(G.error || 'Looking for a live match…')}</div>`);
     const route = t => watchRoute({ db: S.cfg().db, id: t.id });
     const matches = status => G.list.flatMap(t => Object.values(t.matches).filter(m => E.status(t, m) === status).map(m => ({ t, m })));
-    const liveNow = matches('live');
+    const liveNow = G.list.flatMap(t => Object.values(t.matches).filter(m => E.isLive(t, m)).map(m => ({ t, m })));
     const card = x => `<div class="mut">${esc(x.t.name)}</div>${matchCard(x.t, x.m, route(x.t))}`;
     if (liveNow.length === 1) return location.replace(`${route(liveNow[0].t)}/m/${liveNow[0].m.id}`);
     if (liveNow.length) return view('<h2>Live now</h2>' + liveNow.map(card).join(''));

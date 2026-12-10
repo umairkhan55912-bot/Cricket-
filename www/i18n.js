@@ -111,6 +111,7 @@
     'Add video link (YouTube or Facebook)': 'ویڈیو لنک شامل کریں (یوٹیوب یا فیس بک)', 'Change video link': 'ویڈیو لنک تبدیل کریں',
     'The installed app keeps its own screens. The newest version is on your website.': 'انسٹال شدہ ایپ اپنی سکرینیں رکھتی ہے۔ تازہ ترین ورژن آپ کی ویب سائٹ پر ہے۔', 'Open the website': 'ویب سائٹ کھولیں',
     'Chat': 'چیٹ',
+    'Opened from': 'یہاں سے کھلا', 'Saved copy inside the app': 'ایپ کے اندر محفوظ کاپی', 'Live website': 'لائیو ویب سائٹ',
     'v': 'بمقابلہ', 'Install the update and reload': 'اپ ڈیٹ لگائیں اور دوبارہ لوڈ کریں', 'Later': 'بعد میں', 'A new version is available.': 'نیا ورژن دستیاب ہے۔'
   };
   const UNITS = { run: 'رن', runs: 'رنز', wicket: 'وکٹ', wickets: 'وکٹیں', ball: 'گیند', balls: 'گیندیں', over: 'اوور', overs: 'اوورز', team: 'ٹیم', teams: 'ٹیمیں', player: 'کھلاڑی', players: 'کھلاڑی', match: 'میچ', matches: 'میچز' };

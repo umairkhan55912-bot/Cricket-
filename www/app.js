@@ -207,6 +207,7 @@
       <div class="card"><b>Updates</b>
         <div class="kv"><span>Installed app (APK) version</span><b>${inApk ? esc(APK_VERSION) : shell ? esc((location.search.match(/[?&]apk=([\d.]+)/) || [])[1] || APK_VERSION) : 'Website (no app)'}</b></div>
         <div class="kv"><span>Current web version</span><b>${esc(WEB_VERSION)}</b></div>
+        <div class="kv"><span>Opened from</span><b>${inApk ? 'Saved copy inside the app' : shell ? 'Live website' : 'Website (no app)'}</b></div>
         <button data-do="upd">Check for Updates</button><div id="updres" class="mut"></div>
         <label class="sw"><input type="checkbox" id="auto" ${L.auto() ? 'checked' : ''}><span>Auto-check when app opens</span></label></div>
       <div class="card"><b>Account</b>${a ? `<div class="mut">Signed in as ${esc(a.email)}</div>

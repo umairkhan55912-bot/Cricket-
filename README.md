@@ -3,6 +3,19 @@
 Cricket Live Pro is the new name of Umair Khan Cricket. It installs **as an update over the old app** (same package
 `com.umairkhan.cricket`, same signing key, version code 7), so no second app appears.
 
+## Version 2.1 and the premium match screens (website only, no new APK)
+* APK 2.1 opens the live website, so match-screen changes reach installed 2.1 apps automatically.
+* Publishing: ask for a change; it is pushed to the `main` branch, GitHub Actions tests, builds and publishes it
+  (about 2-10 minutes; a phone may need one more opening to show it).
+* Match page tabs: **Live**, **Scorecard**, **Commentary**, **Summary**. Everyone, including guests, can see all four.
+* Live tab: team header with logos, big score, run rate, and during a chase the target, runs needed, balls left and
+  required run rate. Striker, non-striker and current bowler each show their photo directly beside the name and figures
+  (batters: runs, balls, 4s, 6s, strike rate; bowler: overs, maidens, runs, wickets, economy). Players without a photo
+  show an original default cricket avatar. Last two overs are shown as ball chips.
+* Commentary is written only from recorded data (bowler, batter, runs, extras, wickets). Photos can only be uploaded
+  from the website in a browser. Only the tournament admin can score; separate scorer accounts are not built yet.
+* New test: `python3 test/match.py SHOTS`.
+
 ## Version 2.1: start-up fix
 2.0 could stay on "Opening..." because the app's WebView has no navigation handler (a redirect to another address is
 not followed). The start page (`tools/loader.html`) now never changes address. It downloads the latest page from the

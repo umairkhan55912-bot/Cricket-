@@ -20,10 +20,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 20 }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: pip install pillow cryptography
       - name: Unit tests (a broken change is not published)
@@ -34,7 +34,6 @@ jobs:
         run: |
           mkdir -p _site
           python3 tools/build_web.py _site/index.html
-          touch _site/.nojekyll
           grep -q "var WEB_VERSION = '" _site/index.html
           grep -q "Cricket Live Pro" _site/index.html
           grep -q "Noto Naskh Arabic" _site/index.html
@@ -42,7 +41,7 @@ jobs:
           echo "Files that will be published:"; ls -la _site
           grep -o "var WEB_VERSION = '[0-9.]*'" _site/index.html
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with: { path: _site }
       - id: deploy
         uses: actions/deploy-pages@v4

@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "tournaments": {
+      "$tid": {
+        ".read": true,
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && (!newData.exists() || newData.child('owner').val() === auth.uid)))"
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "featured": {
+      ".read": true,
+      "$tid": {
+        ".write": "auth != null && auth.uid === 'PASTE_YOUR_USER_UID'"
+      }
+    }
+  }
+}

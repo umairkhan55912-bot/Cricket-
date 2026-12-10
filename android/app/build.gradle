@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.umairkhan.cricket'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.umairkhan.cricket'
+        minSdk 24
+        targetSdk 34
+        versionCode 7
+        versionName '2.0'
+    }
+    sourceSets { main { assets.srcDirs = ['build/generated-assets'] } }
+}

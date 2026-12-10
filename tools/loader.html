@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https:">
+<title>Cricket Live Pro</title>
+<style>html,body{height:100%;margin:0;background:#07122e;color:#fff;font:16px system-ui,sans-serif}
+body{display:grid;place-items:center;text-align:center;background:linear-gradient(#050b1f,#0d2a55 60%,#0c5a30)}
+h1{margin:8px 0 4px;font-size:30px}p{margin:0;color:#ffd35a;font-weight:600}small{display:block;margin-top:22px;color:#b9c4e6}</style>
+</head><body><div><h1>Cricket Live Pro</h1><p>Developed by Umair Khan</p><small id="s">Opening…</small></div>
+<script>
+/* Start page of the installed app. It opens the latest version from the website.
+   If the website cannot be reached (no internet) or has no new version yet, it opens the copy of the app stored inside the APK. */
+(function () {
+  var SITE = 'https://umairkhan55912-bot.github.io/Cricket-/', APK = '__APK__', done = false;
+  function go(u) { if (done) return; done = true; location.replace(u); }
+  function fallback() { document.getElementById('s').textContent = 'Opening saved copy…'; go('app/index.html'); }
+  var timer = setTimeout(fallback, 7000);
+  fetch(SITE + 'index.html?v=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+    .then(function (txt) {
+      var m = txt.match(/var WEB_VERSION = '(\d+)\./);
+      clearTimeout(timer);
+      if (m && +m[1] >= 2) go(SITE + '?apk=' + APK); else fallback();
+    }).catch(function () { clearTimeout(timer); fallback(); });
+})();
+</script></body></html>

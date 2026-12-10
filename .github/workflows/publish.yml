@@ -1,0 +1,44 @@
+# Publishes the website automatically. Every time the app's files change on the main branch, this builds the
+# website, runs the unit tests first, and publishes it on GitHub Pages. Installed apps pick it up the next time they open.
+name: Publish website
+on:
+  push:
+    branches: [main]
+    paths: ['www/**', 'tools/**', 'test/*.test.js', '.github/workflows/publish.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pillow cryptography
+      - name: Unit tests (a broken change is not published)
+        run: node --test test/*.test.js
+      - name: Build the website
+        env:
+          WEB_BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          mkdir -p _site
+          python3 tools/build_web.py _site/index.html
+          touch _site/.nojekyll
+          grep -q "var WEB_VERSION = '" _site/index.html
+          test -s _site/sw.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

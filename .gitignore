@@ -1,0 +1,7 @@
+private/
+*.pem
+*.keystore
+*.jks
+__pycache__/
+android/app/build/
+_site/

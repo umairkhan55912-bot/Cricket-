@@ -36,9 +36,26 @@ jobs:
           python3 tools/build_web.py _site/index.html
           touch _site/.nojekyll
           grep -q "var WEB_VERSION = '" _site/index.html
+          grep -q "Cricket Live Pro" _site/index.html
+          grep -q "Noto Naskh Arabic" _site/index.html
           test -s _site/sw.js
+          echo "Files that will be published:"; ls -la _site
+          grep -o "var WEB_VERSION = '[0-9.]*'" _site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Check the live website now serves this version
+        run: |
+          want=$(grep -o "var WEB_VERSION = '[0-9.]*'" _site/index.html)
+          url="${{ steps.deploy.outputs.page_url }}"; url="${url%/}/"
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            body=$(curl -fsSL "${url}index.html?check=${GITHUB_RUN_ID}x$i" || true)
+            if echo "$body" | grep -q "$want" && echo "$body" | grep -q "Cricket Live Pro"; then
+              echo "LIVE OK: $url serves Cricket Live Pro with $want"; exit 0
+            fi
+            echo "attempt $i: the live site does not serve $want yet"; sleep 15
+          done
+          echo "FAILED: the live site is not serving $want. First characters served:"; echo "$body" | head -c 300
+          exit 1

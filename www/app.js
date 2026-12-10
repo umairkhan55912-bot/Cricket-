@@ -350,7 +350,7 @@
     } else if (tab === 'stats') {
       body = leaders(t, base);
     } else {
-      body = (admin && noPick ? '<div class="card mut">To add photos and logos, sign in on your website.</div>' : '') +
+      body = (admin ? `<a class="btn alt" href="${esc(base)}/photos">📷 Add player photos</a>` : '') +
         t.teams.map((x, i) => `<div class="card"><a class="name teamhead" href="${esc(base)}/team/${i}">${logo(t, i)}<b>${esc(x.name)}</b><span class="mut">Team details ›</span></a>
         ${x.players.map((p, k) => `<a class="person" href="${esc(base)}/p/${i}_${k}">${playerFace(t, i, k)}<span class="grow"><b>${esc(p)}</b><span class="mut">${roleName(profile(t, i + '_' + k).role || '')}</span></span><span class="mut">›</span></a>`).join('')}
         ${admin ? `<button class="alt" data-do="addp" data-v="${i}">Add player</button>${noPick ? '' : `<button class="alt" data-do="logo" data-v="${i}">${picture(t, 't' + i) ? 'Change' : 'Add'} team logo</button>`}` : ''}</div>`).join('') +
@@ -509,7 +509,7 @@
       <div class="card"><h4>Batting</h4>${batted ? grid([['Innings', x.inns], ['Runs', x.runs], ['Balls', x.balls], ['Highest', x.hs + (x.hsOut ? '' : '*')], ['Fours', x.fours], ['Sixes', x.sixes], ['Strike rate', rate(x.runs, x.balls, 100)], ['Average', x.outs ? (x.runs / x.outs).toFixed(1) : '-']]) : none('No batting recorded yet.')}
         <h4>Bowling</h4>${bowled ? grid([['Overs', E.overs(x.bowlBalls)], ['Runs', x.conceded], ['Wickets', x.wkts], ['Economy', rate(x.conceded, x.bowlBalls, 6)], ['Best', x.best.w + '/' + x.best.r], ['Average', x.wkts ? (x.conceded / x.wkts).toFixed(1) : '-']]) : none('No bowling recorded yet.')}
         ${Object.values(t.matches).some(q => q.nr && q.innings.length) ? none('Abandoned (no result) matches are not counted in totals.') : ''}</div>
-      ${admin ? `${noPick ? '<div class="card mut">To add a photo, sign in on your website.</div>' : `<button data-do="photo">${picture(t, 'p' + key) ? 'Change' : 'Upload'} photo</button>`}<button class="alt" data-do="edit">Edit name, role and profile</button>` : ''}`,
+      ${admin ? `${noPick ? (t.owner ? `<a class="btn" href="${esc(siteBase())}#/t/${t.id}/p/${esc(key)}" target="_blank" rel="noopener">Add photo on your website</a><div class="mut">Opens your phone's browser. Sign in there once.</div>` : '<div class="card mut">Press Share on the Teams screen first, then add photos on your website.</div>') : `<button data-do="photo">${picture(t, 'p' + key) ? 'Change' : 'Upload'} photo</button>`}<button class="alt" data-do="edit">Edit name, role and profile</button>` : ''}`,
     {
       photo: () => pickPicture(false, data => { t.media = t.media || {}; t.media['p' + key] = data; if (put(t, 'media/p' + key)) { render(); toast('Photo saved'); } }),
       edit: () => modal(`<h3>Edit player</h3><label>Name</label><input id="pn" maxlength="40" value="${esc(name)}">
@@ -604,11 +604,11 @@
       };
       const pair = E.partnerships(inn).find(q => q.open);
       const recent = s.overs.map((chips, k) => [k, chips]).filter(x => x[1]).slice(-2);
-      html += `<div class="score ${admin && !res.done ? 'compact' : ''}"><div class="name">${logo(t, inn.bat, 'sm')}<b>${esc(bat.name)}</b></div>
-        <div class="big">${s.runs}/${s.wkts}</div><div class="ovl">Overs ${E.overs(s.balls)} · Run rate ${rr}</div>${chase}
+      html += `<div class="score ${admin && !res.done ? 'compact' : ''}"><div class="sc-top"><div class="sc-team">${logo(t, inn.bat, 'lg')}<span><b class="tn1">${esc(bat.name)}</b><span class="ovl">Overs ${E.overs(s.balls)} · Run rate ${rr}</span></span></div>
+        <div class="big">${s.runs}/${s.wkts}</div></div>${chase}
         ${res.done ? `<h3>${resText(t, res)}</h3>` : done ? '<h3>Innings complete</h3>' : `<div class="rows">${batRow(c.s, true)}${batRow(c.ns, false)}${bowlRow()}</div>
-        ${pair ? `<div class="mut">Partnership ${pair.runs} (${pair.balls})</div>` : ''}`}
-        ${s.freeHit && !done ? '<div><b>FREE HIT</b></div>' : ''}
+        ${pair ? `<div class="part">Partnership ${pair.runs} (${pair.balls})</div>` : ''}`}
+        ${s.freeHit && !done ? '<div class="fh">FREE HIT</div>' : ''}
         <div class="recent">${recent.map(([k, chips]) => `<div class="ov"><b>Over ${k + 1}</b><span class="balls">${chips.map(x => `<span class="${chipClass(x)}">${esc(chipText(x))}</span>`).join('')}</span></div>`).join('')}</div></div>`;
       if (res.done && m.potm) {
         const [team, p] = m.potm.split('_').map(Number);
@@ -795,9 +795,24 @@
   /* ---------- routing ---------- */
   function stopLive() { if (live) { live.stop(); live = null; } }
   /* Screens inside one tournament, for both the organiser's copy and a watched copy. */
+  /* One screen to add every photo: each player and team logo has its own button. */
+  function photos(t, base, admin) {
+    header(H('Photos'), base); nav('');
+    const web = t.owner ? `${siteBase()}#/t/${t.id}/photos` : '';
+    let html = '';
+    if (!admin) html += '<div class="card mut">Only the organiser can add photos.</div>';
+    else if (noPick) html += `<div class="card"><b>Add photos on your website</b><div class="mut">The installed app cannot open your photo gallery. Open this same page in your phone's browser (sign in there once), add the photos, and they appear here and for all viewers.</div>
+      ${web ? `<a class="btn" href="${esc(web)}" target="_blank" rel="noopener">Open photo page in browser</a>` : '<div class="mut">Press Share on the Teams screen first, so this tournament is online.</div>'}</div>`;
+    t.teams.forEach((x, i) => {
+      html += `<div class="card"><div class="row"><span class="name">${logo(t, i)}<b>${esc(x.name)}</b></span>${admin && !noPick ? `<button class="alt slim" data-do="ph" data-v="t${i}">${picture(t, 't' + i) ? 'Change' : 'Add'} logo</button>` : ''}</div>
+        ${x.players.map((p, k) => `<div class="person"><a class="name phn" href="${esc(base)}/p/${i}_${k}">${playerFace(t, i, k, 'lg')}<span class="grow"><b>${esc(p)}</b><span class="mut">${picture(t, 'p' + i + '_' + k) ? 'Photo added' : 'No photo yet'}</span></span></a>${admin && !noPick ? `<button class="alt slim" data-do="ph" data-v="p${i}_${k}">${picture(t, 'p' + i + '_' + k) ? 'Change' : 'Add photo'}</button>` : ''}</div>`).join('')}</div>`;
+    });
+    view(html, { ph: key => pickPicture(key[0] === 't', data => { t.media = t.media || {}; t.media[key] = data; if (put(t, 'media/' + key)) { render(); toast('Photo saved'); } }) });
+  }
   function inside(t, rest, base, admin, back, note) {
     if (rest[0] === 'p') return player(t, rest[1], admin, base);
     if (rest[0] === 'm' && rest[2] === 'p') return player(t, rest[3], admin, `${base}/m/${rest[1]}`, rest[1]);
+    if (rest[0] === 'photos') return photos(t, base, admin);
     if (rest[0] === 'team') return team(t, rest[1], base, base);
     return rest[0] === 'm' ? match(t, rest[1], admin, back, note) : tournament(t, base, admin, '#/', note);
   }

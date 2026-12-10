@@ -115,6 +115,15 @@
     'Commentary': 'کمنٹری', 'Summary': 'خلاصہ', 'Required run rate': 'مطلوبہ رن ریٹ', 'Need': 'درکار', 'Balls left': 'باقی گیندیں',
     'Recent overs': 'حالیہ اوورز', 'Over': 'اوور', 'Match not started yet.': 'میچ ابھی شروع نہیں ہوا۔', 'Match in progress': 'میچ جاری ہے',
     'Run progression': 'رنز کا سفر', 'No balls recorded yet.': 'ابھی کوئی گیند درج نہیں ہوئی۔', 'Wd': 'وائیڈ', 'Nb': 'نو بال', 'Wickets': 'وکٹیں',
+    'Photos': 'تصاویر', 'Add player photos': 'کھلاڑیوں کی تصاویر شامل کریں', 'Add photo': 'تصویر شامل کریں', 'Change': 'تبدیل کریں',
+    'Add logo': 'لوگو شامل کریں', 'Change logo': 'لوگو تبدیل کریں', 'No photo yet': 'ابھی تصویر نہیں', 'Photo added': 'تصویر شامل ہے',
+    'Only the organiser can add photos.': 'صرف منتظم تصاویر شامل کر سکتا ہے۔', 'Add photos on your website': 'اپنی ویب سائٹ پر تصاویر شامل کریں',
+    'Open photo page in browser': 'فوٹو صفحہ براؤزر میں کھولیں', 'Add photo on your website': 'ویب سائٹ پر تصویر شامل کریں',
+    "Opens your phone's browser. Sign in there once.": 'یہ آپ کے فون کا براؤزر کھولے گا۔ وہاں ایک بار سائن اِن کریں۔',
+    'Photo saved': 'تصویر محفوظ ہو گئی',
+    'The installed app cannot open your photo gallery. Open this same page in your phone\'s browser (sign in there once), add the photos, and they appear here and for all viewers.': 'انسٹال شدہ ایپ آپ کی فوٹو گیلری نہیں کھول سکتی۔ یہی صفحہ فون کے براؤزر میں کھولیں (وہاں ایک بار سائن اِن کریں)، تصاویر شامل کریں، وہ یہاں اور سب ناظرین کو نظر آئیں گی۔',
+    'Press Share on the Teams screen first, so this tournament is online.': 'پہلے ٹیمز اسکرین پر شیئر دبائیں تاکہ یہ ٹورنامنٹ آن لائن ہو جائے۔',
+    'Press Share on the Teams screen first, then add photos on your website.': 'پہلے ٹیمز اسکرین پر شیئر دبائیں، پھر ویب سائٹ پر تصاویر شامل کریں۔',
     'v': 'بمقابلہ', 'Install the update and reload': 'اپ ڈیٹ لگائیں اور دوبارہ لوڈ کریں', 'Later': 'بعد میں', 'A new version is available.': 'نیا ورژن دستیاب ہے۔'
   };
   const UNITS = { run: 'رن', runs: 'رنز', wicket: 'وکٹ', wickets: 'وکٹیں', ball: 'گیند', balls: 'گیندیں', over: 'اوور', overs: 'اوورز', team: 'ٹیم', teams: 'ٹیمیں', player: 'کھلاڑی', players: 'کھلاڑی', match: 'میچ', matches: 'میچز' };

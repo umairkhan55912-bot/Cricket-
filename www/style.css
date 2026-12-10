@@ -137,3 +137,40 @@ html.ur button,html.ur input,html.ur textarea,html.ur select{font-family:inherit
 .compact .prow{padding:5px 8px!important;gap:10px}.compact .prow .face.lg{width:42px;height:42px;border-width:1px}.compact .pr-main b{font-size:15px}.compact .pr-main small{font-size:11px}
 .compact .rows{gap:5px}.compact .recent{margin-top:6px}.compact .ovl{margin-bottom:6px}.compact .prow .tag{display:none}
 .mtabs{margin-bottom:8px}
+
+/* ---- Broadcast scoreboard v2 ---- */
+.score{position:relative;overflow:hidden;padding:16px 14px 14px;border-radius:22px;border-top:3px solid var(--gold);
+ background:radial-gradient(120% 90% at 100% 0%,#2a3f8f 0%,transparent 55%),radial-gradient(90% 70% at 0% 100%,#0d6b4a66 0%,transparent 60%),linear-gradient(165deg,#07122e,#101a4a);box-shadow:0 10px 26px #07122e44}
+.sc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sc-team{display:flex;align-items:center;gap:10px;min-width:0}.sc-team>span{display:flex;flex-direction:column;min-width:0}
+.sc-team .face.lg{width:52px;height:52px;background:#fff}.tn1{font-size:17px;line-height:1.2}
+.score .big{font-size:56px;letter-spacing:-1px;text-shadow:0 3px 14px #f5b82555;white-space:nowrap}
+.score .ovl{font-size:13px;margin:2px 0 0;color:#aeb6e6}
+.chase{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:none;padding:0;margin-bottom:12px}
+.chase .grid3{display:contents}.chase .grid3>div{background:#ffffff14;border:1px solid #ffffff1f;border-radius:12px;padding:8px 4px}
+.chase .grid3:first-child>div:nth-child(2) b{color:var(--gold)}.chase .grid3>div:nth-child(2) span{color:#ffd35a}
+.chase .bar{grid-column:1/-1;height:10px}
+.rows{display:flex;flex-direction:column;gap:9px}
+.prow{padding:9px 12px!important;border-radius:18px;gap:14px;background:linear-gradient(100deg,#ffffff1c,#ffffff0a);border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff1a}
+.prow .face.lg{width:76px;height:76px;border:3px solid #ffffff66;box-shadow:0 4px 12px #0006;background-position:top}
+.prow img.face.lg{object-position:center 20%}
+.prow.strike{background:linear-gradient(100deg,#f5b82540,#f5b8250f);border-color:var(--gold)}.prow.strike .face.lg{border-color:var(--gold)}
+.prow .tag{font-size:10px;letter-spacing:1px}.pr-main b{font-size:18px}.pr-main small{font-size:12px;line-height:1.5}
+.pr-fig{font-size:32px;line-height:1}.pr-fig small{display:block;font-size:13px;margin-top:3px}
+/* the bowler sits on the opposite side: picture on the right, figures on the left */
+.prow.bowler{flex-direction:row-reverse!important;text-align:end;margin-inline-start:18px;background:linear-gradient(260deg,#19b36b44,#19b36b10);border-color:#19b36b99}
+.prow.bowler .face.lg{border-color:#46d392}.prow.bowler .pr-fig{color:#7be3b3}
+[dir=rtl] .prow.bowler{margin-inline-start:18px}
+.part{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:#c3c7ea;background:#ffffff14;border-radius:20px;padding:4px 12px}
+.fh{margin-top:8px;display:inline-block;background:var(--red);color:#fff;font-weight:800;border-radius:8px;padding:3px 10px;font-size:12px;letter-spacing:1px}
+.recent{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff1f}.recent .ov>b{font-size:11px;letter-spacing:.5px;text-transform:uppercase;min-width:54px}
+.score .balls span{min-width:36px;height:36px;border-radius:18px;font-size:14px;box-shadow:0 2px 6px #0004}
+.balls span.dot{background:#ffffff26;color:#c3c7ea;box-shadow:none}.balls span.ext{background:#dfe3f5}
+.balls span.out{background:var(--red)}
+/* scorer: smaller pictures so every run button stays on one screen */
+.compact{padding:12px 12px 10px}.compact .sc-top{margin-bottom:8px}.compact .big{font-size:42px}.compact .sc-team .face.lg{width:40px;height:40px}
+.compact .rows{gap:6px}.compact .prow{padding:6px 10px!important;gap:10px}.compact .prow .face.lg{width:54px;height:54px;border-width:2px}
+.compact .pr-main b{font-size:16px}.compact .pr-main small{font-size:11px}.compact .pr-fig{font-size:24px}.compact .prow .tag{display:none}
+.compact .prow.bowler{margin-inline-start:12px}.compact .recent{margin-top:8px;padding-top:6px}.compact .part{margin-top:6px}
+@media (max-width:359px){.score .big{font-size:44px}.prow .face.lg{width:60px;height:60px}.prow.bowler{margin-inline-start:6px}}
+.phn{flex:1;min-width:0}.person .face.lg{width:60px;height:60px}

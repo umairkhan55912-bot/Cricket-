@@ -41,8 +41,12 @@ with sync_playwright() as pw:
     for sel in ['.prow.player.strike', '.prow.player:not(.strike)', '.prow.bowler']:
         row = g.locator(sel); assert row.count() == 1, sel
         assert row.locator('.face').count() == 1 and row.locator('b').count() == 1 and row.locator('.pr-fig').count() == 1, sel
-        fb, nb = row.locator('.face').bounding_box(), row.locator('b').bounding_box()
-        assert fb['x'] + fb['width'] <= nb['x'] + 2 and abs((fb['y'] + fb['height'] / 2) - (nb['y'] + nb['height'] / 2)) < 60, ('photo not beside name', sel, fb, nb)
+        fb, nb = row.locator('.face').bounding_box(), row.locator('.pr-main').bounding_box()
+        gap = (nb['x'] - (fb['x'] + fb['width'])) if 'bowler' not in sel else (fb['x'] - (nb['x'] + nb['width']))
+        assert -2 <= gap <= 24 and abs((fb['y'] + fb['height'] / 2) - (nb['y'] + nb['height'] / 2)) < 40, ('photo not beside name', sel, fb, nb)
+        assert fb['width'] >= 60, ('photo too small', sel, fb)
+    bb, sb = g.locator('.prow.bowler').bounding_box(), g.locator('.prow.strike').bounding_box()
+    assert bb['x'] > sb['x'], 'bowler should sit on the opposite side from the batters'
     assert 'SR' in g.locator('.prow.strike').inner_text() and 'Econ' in g.locator('.prow.bowler').inner_text()
     g.evaluate("var s=document.getElementById('splash'); if(s) s.remove()")
     g.screenshot(path=str(shots / 'guest-live.png'), full_page=True)

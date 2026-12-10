@@ -15,6 +15,11 @@ Cricket Live Pro is the new name of Umair Khan Cricket. It installs **as an upda
 * Commentary is written only from recorded data (bowler, batter, runs, extras, wickets). Photos can only be uploaded
   from the website in a browser. Only the tournament admin can score; separate scorer accounts are not built yet.
 * New test: `python3 test/match.py SHOTS`.
+* **Scoreboard v2:** big score, batters on the left, the bowler mirrored on the right, large photos with rings.
+* **Photos:** Teams > **Add player photos** is one page with an Add photo button per player and logo. The installed app
+  cannot open the phone gallery (its built-in browser has no file picker; fixing that needs a new APK), so there that page
+  shows **Open photo page in browser**: sign in once in your phone's browser, add the photos, and they appear everywhere.
+  Test: `python3 test/photos.py SHOTS`.
 
 ## Version 2.1: start-up fix
 2.0 could stay on "Opening..." because the app's WebView has no navigation handler (a redirect to another address is

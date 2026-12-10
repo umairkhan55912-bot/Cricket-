@@ -105,25 +105,46 @@ with sync_playwright() as pw:
     ok('auto-check on opening shows an update banner, and stays quiet when switched off')
     (folder / 'index.html').write_text(html)
 
-    # ---------- APK start page: website when available, saved copy otherwise
+    # ---------- APK start page. Android's WebView in the app has no navigation handler, so the start page must never navigate.
+    import re, time
+    loader_src = (root / 'tools/loader.html').read_text()
+    assert not re.search(r"location\s*\.\s*(replace|assign|href)|location\s*=|window\.open|http-equiv=.refresh|\.click\(\)", loader_src), 'start page must not navigate'
+    ok('start page source contains no navigation (no location change, window.open, refresh tag)')
     apk = pathlib.Path(tempfile.mkdtemp()); (apk / 'app').mkdir()
-    (apk / 'index.html').write_text((root / 'tools/loader.html').read_text().replace('__APK__', '2.0'))
+    (apk / 'index.html').write_text(loader_src); (apk / 'old.html').write_text('<title>old page</title>')
     for f in (root / 'www').iterdir(): shutil.copy(f, apk / 'app' / f.name)
     SITE = 'https://umairkhan55912-bot.github.io/Cricket-/'
-    def start(handler):
-        c2 = b.new_context(); c2.route(SITE + '**', handler); pg = c2.new_page(); pg.goto((apk / 'index.html').as_uri()); pg.wait_for_timeout(2500); return c2, pg
+    built = (folder / 'index.html').read_text()
     cors = {'access-control-allow-origin': '*', 'content-type': 'text/html'}
-    c2, pg = start(lambda r: r.fulfill(body="<title>site</title><script>var WEB_VERSION = '2.0.0';</script>", headers=cors))
-    assert pg.url.startswith(SITE + '?apk=2.0'), pg.url; ok('start page opens the website version when it is reachable (' + pg.url + ')')
-    c2, pg = start(lambda r: r.abort())
-    assert pg.url.endswith('/app/index.html'), pg.url; ok('start page falls back to the copy inside the APK when the website is unreachable')
-    c2, pg = start(lambda r: r.fulfill(body='<title>old site</title>', headers=cors))
-    assert pg.url.endswith('/app/index.html'), pg.url; ok('start page falls back to the saved copy while the website still has the old version')
-    # data seen by the old pages is still seen by the saved copy (same browser storage on file pages)
-    (apk / 'old.html').write_text('<title>old page</title>')
-    c3 = b.new_context(); old = c3.new_page(); old.goto((apk / 'old.html').as_uri())
-    old.evaluate("localStorage.setItem('ukc.v1', JSON.stringify({tours:{x:{id:'x',name:'Saved Cup',overs:6,teams:[{name:'A',players:['p','q']},{name:'B',players:['r','s']}],matches:{},created:1}},cfg:{},auth:null,dirty:{},watched:{}}))")
-    old.goto((apk / 'app' / 'index.html').as_uri() + '#/'); old.wait_for_selector('text=Saved Cup')
-    ok('the saved copy shows tournaments stored by the earlier pages (Chromium file pages)')
+    data = "localStorage.setItem('ukc.v1', JSON.stringify({tours:{x:{id:'x',name:'Saved Cup',overs:6,teams:[{name:'A',players:['p','q']},{name:'B',players:['r','s']}],matches:{},created:1}},cfg:{},auth:null,dirty:{},watched:{}}))"
+    def open_start(c2, handler, wait=2500):
+        c2.route(SITE + '**', handler); pg = c2.new_page(); navs = []
+        pg.on('framenavigated', lambda f: f == pg.main_frame and navs.append(f.url)); pg.on('pageerror', lambda e: errors.append(str(e)))
+        pg.goto((apk / 'index.html').as_uri()); pg.wait_for_timeout(wait); return pg, navs
+    c3 = b.new_context(viewport={'width': 390, 'height': 800}); c3.add_init_script(f'window.UKC_TEST={{auth:"{base}/auth",token:"{base}/auth",config:{{db:"{base}",key:"k"}}}}')
+    old = c3.new_page(); old.goto((apk / 'old.html').as_uri()); old.evaluate(data); old.close()      # data stored by the earlier pages
+    pg, navs = open_start(c3, lambda r: r.fulfill(body=built, headers=cors))
+    assert len(navs) == 1, navs
+    assert pg.evaluate("typeof UKC_FROM !== 'undefined'") and pg.evaluate('WEB_VERSION').startswith('2.0'), 'live page not shown'
+    pg.wait_for_selector('text=Saved Cup'); pg.click('#nav a[href="#/settings"]'); pg.wait_for_selector('text=Live website')
+    ok('online: the latest website page is shown inside the app with no page navigation, and the earlier saved tournament (Saved Cup) is still visible')
+    assert pg.evaluate("localStorage.getItem('ukc.page') !== null") and 'Saved Cup' in pg.evaluate("localStorage.getItem('ukc.v1')"); pg.close()
+    pg, navs = open_start(c3, lambda r: r.abort())                                                   # same phone, now offline
+    assert len(navs) == 1 and pg.evaluate("typeof UKC_FROM !== 'undefined'"); pg.wait_for_selector('text=Saved Cup')
+    ok('offline after one online visit: the saved copy of the latest page opens, data still visible'); pg.close()
+    c4 = b.new_context(viewport={'width': 390, 'height': 800})
+    pg, navs = open_start(c4, lambda r: r.abort())                                                   # never online, nothing saved
+    assert len(navs) == 1, navs; fr = [f for f in pg.frames if f.url.endswith('/app/index.html')]; assert fr, [f.url for f in pg.frames]
+    fr[0].wait_for_selector('#top'); assert 'Cricket Live Pro' in fr[0].inner_text('#top') or 'Cricket Live Pro' in fr[0].inner_text('body')
+    ok('first start with no internet: the copy stored inside the APK opens in a frame, no navigation'); pg.close()
+    c5 = b.new_context(viewport={'width': 390, 'height': 800})
+    pg, navs = open_start(c5, lambda r: r.fulfill(body='<html>GitHub is down</html>', headers=cors))
+    assert len(navs) == 1 and [f for f in pg.frames if f.url.endswith('/app/index.html')]
+    ok('a junk reply from the website is rejected and the saved copy opens'); pg.close()
+    c6 = b.new_context(viewport={'width': 390, 'height': 800})
+    def slow(r): time.sleep(9); r.fulfill(body=built, headers=cors)
+    pg, navs = open_start(c6, slow, wait=7600)
+    assert len(navs) == 1 and [f for f in pg.frames if f.url.endswith('/app/index.html')], 'stuck waiting for a slow website'
+    ok('a website that takes 9 seconds does not leave the app stuck: the saved copy opens after 6 seconds'); pg.close()
     assert not errors, errors
     b.close()

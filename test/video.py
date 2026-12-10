@@ -27,6 +27,7 @@ with sync_playwright() as pw:
             referers.append(route.request.headers.get('referer', ''))
             route.fulfill(body='<body style="background:#246;color:#fff">player stub', content_type='text/html')
         c.route('https://www.youtube-nocookie.com/**', tube)
+        c.route('https://umairkhan55912-bot.github.io/**', lambda r: r.fulfill(body=(folder / 'index.html').read_text(), content_type='text/html', headers={'access-control-allow-origin': '*'}))   # your website, served from the test build
         p = c.new_page(); p.on('pageerror', lambda e: errors.append(str(e))); p.goto(address); return p
     a = phone(site + '/')
     pick = lambda: a.locator('.sheet [data-i]').first.click()
@@ -37,9 +38,9 @@ with sync_playwright() as pw:
     a.click('[data-do=vlink]'); a.click('.sheet >> text=YouTube'); a.fill('#yt', 'https://youtu.be/dQw4w9WgXcQ'); a.click('#ok'); a.click('[data-do=vlive]')
     a.wait_for_timeout(1500); assert tree['featured']['site']['url'] == site
     # video marked live before the first ball: guest still goes straight to it
-    g = phone(app); g.click('text=Watch as Guest'); g.wait_for_selector('text=● LIVE VIDEO'); g.wait_for_selector(f'#video iframe[src="{site}/#/player/dQw4w9WgXcQ"]')
+    g = phone(app); g.click('text=Watch as Guest'); g.wait_for_selector('text=● LIVE VIDEO'); g.wait_for_selector('#video iframe[src="https://umairkhan55912-bot.github.io/Cricket-/#/player/dQw4w9WgXcQ"]')
     g.frame_locator('#video iframe').frame_locator('iframe').get_by_text('player stub').wait_for()
-    assert referers[-1].startswith(site), referers
+    assert referers[-1].startswith('https://umairkhan55912-bot.github.io'), referers
     assert len(g.context.pages) == 1, 'something opened outside the app'
     g.evaluate('document.querySelector("#video iframe").dataset.same = "1"')
     a.locator('[data-do=start]').first.click()

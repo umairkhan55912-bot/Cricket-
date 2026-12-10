@@ -2,26 +2,38 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https:">
 <title>Cricket Live Pro</title>
 <style>html,body{height:100%;margin:0;background:#07122e;color:#fff;font:16px system-ui,sans-serif}
 body{display:grid;place-items:center;text-align:center;background:linear-gradient(#050b1f,#0d2a55 60%,#0c5a30)}
 h1{margin:8px 0 4px;font-size:30px}p{margin:0;color:#ffd35a;font-weight:600}small{display:block;margin-top:22px;color:#b9c4e6}</style>
 </head><body><div><h1>Cricket Live Pro</h1><p>Developed by Umair Khan</p><small id="s">Opening…</small></div>
 <script>
-/* Start page of the installed app. It opens the latest version from the website.
-   If the website cannot be reached (no internet) or has no new version yet, it opens the copy of the app stored inside the APK. */
+/* Start page of the installed app.
+   IMPORTANT: this page never navigates to another address. Android's WebView in this app has no navigation handler,
+   so a redirect can be handed to the phone's browser or ignored, leaving this screen stuck.
+   Instead it (1) downloads the latest app page from the website and writes it into this same page,
+   (2) if there is no internet, writes the copy it saved last time, (3) if it has never been online, shows the app copy
+   stored inside the APK in a frame. All three keep the same browser storage as before, so saved tournaments stay visible. */
 (function () {
-  var SITE = 'https://umairkhan55912-bot.github.io/Cricket-/', APK = '__APK__', done = false;
-  function go(u) { if (done) return; done = true; location.replace(u); }
-  function fallback() { document.getElementById('s').textContent = 'Opening saved copy…'; go('app/index.html'); }
-  var timer = setTimeout(fallback, 7000);
+  var SITE = 'https://umairkhan55912-bot.github.io/Cricket-/', KEY = 'ukc.page', shown = false;
+  function say(t) { var s = document.getElementById('s'); if (s) s.textContent = t; }
+  function good(h) { return typeof h === 'string' && h.length > 50000 && h.indexOf('Cricket Live Pro') > 0 && /var WEB_VERSION = '([2-9]|\d\d)\./.test(h); }
+  function live(h) { if (shown) return; shown = true; document.open(); document.write('<script>var UKC_FROM="live";<\/script>' + h); document.close(); }
+  function saved() {
+    if (shown) return; shown = true; say('Opening saved copy…');
+    var f = document.createElement('iframe'); f.src = 'app/index.html';
+    f.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#fff'; document.body.appendChild(f);
+  }
+  function cached() { try { var h = localStorage.getItem(KEY); if (good(h)) return h; } catch (e) { /* no storage */ } return null; }
+  function fallback() { var h = cached(); if (h) live(h); else saved(); }
+  var timer = setTimeout(fallback, 6000);
   fetch(SITE + 'index.html?v=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
-    .then(function (txt) {
-      var m = txt.match(/var WEB_VERSION = '(\d+)\./);
+    .then(function (h) {
+      if (!good(h)) throw 0;
       clearTimeout(timer);
-      if (m && +m[1] >= 2) go(SITE + '?apk=' + APK); else fallback();
+      try { var d = localStorage.getItem('ukc.v1'); if (!d || d.length < 3000000) localStorage.setItem(KEY, h); } catch (e) { /* too big: skip the offline copy */ }
+      live(h);
     }).catch(function () { clearTimeout(timer); fallback(); });
 })();
 </script></body></html>

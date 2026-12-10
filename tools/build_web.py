@@ -9,7 +9,7 @@ page = (www / 'index.html').read_text()
 page = page.replace('<link rel="stylesheet" href="style.css">', '<style>\n' + (www / 'style.css').read_text() + '</style>')
 page = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + (www / m[1]).read_text() + '</script>', page)
 icon = 'data:image/png;base64,' + base64.b64encode(build_icon()).decode()
-page = page.replace(" file:;", ";").replace("img-src 'self' data: file:;", "img-src 'self' data:;").replace('frame-src https: http://127.0.0.1:*;', 'frame-src https://www.youtube-nocookie.com https://www.facebook.com https://web.facebook.com;')
+page = page.replace(" file:;", ";").replace("img-src 'self' data: file:;", "img-src 'self' data:;").replace('frame-src https: http://127.0.0.1:*;', 'frame-src https://www.youtube-nocookie.com https://www.facebook.com https://web.facebook.com https://umairkhan55912-bot.github.io;')
 assert 'file:' not in re.search(r'Content-Security-Policy" content="([^"]*)"', page)[1]
 page = page.replace('<title>', f'''<meta name="theme-color" content="#07122e">
 <meta name="apple-mobile-web-app-capable" content="yes">

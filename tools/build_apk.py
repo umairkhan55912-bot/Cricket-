@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa, padding
 from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PKG, VERSION_CODE, VERSION_NAME = 'com.umairkhan.cricket', 7, '2.0'   # same package and key as 1.0-1.5, so it installs as an update
+PKG, VERSION_CODE, VERSION_NAME = 'com.umairkhan.cricket', 8, '2.1'   # same package and key as 1.0-1.5, so it installs as an update
 u16 = lambda v: struct.pack('<H', v)
 u32 = lambda v: struct.pack('<I', v & 0xffffffff)
 

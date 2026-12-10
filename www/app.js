@@ -58,6 +58,8 @@
   const isAdmin = t => !t.owner || !!(S.data.auth && S.data.auth.uid === t.owner);
   const inApk = location.protocol === 'file:';                 // the old pages kept inside the APK (fallback)
   const shell = /[?&]apk=/.test(location.search);              // the website opened inside the installed app
+  const fromSite = typeof UKC_FROM !== 'undefined';                // the start page wrote the latest website page into the installed app
+  const saved = inApk && !fromSite;                                // the old pages stored inside the APK
   const noPick = inApk || shell;                               // the installed app cannot open the photo gallery
   const picture = (t, key) => M.safePhoto(t.media && t.media[key]);
   const initials = name => String(name).split(/\s+/).filter(Boolean).slice(0, 2).map(w => Array.from(w)[0]).join('').toUpperCase();
@@ -98,24 +100,20 @@
     const id = M.safeId(v.id); if (id) return { k: 'yt', id, url: 'https://www.youtube.com/watch?v=' + id };
     const fb = M.facebookUrl(v.fb); return fb ? { k: 'fb', url: fb } : null;
   };
-  let appSite = null;
+  const appSite = inApk ? UKC_SITE.replace(/\/+$/, '') : null;   // the installed app shows YouTube through the website's player page
   function video(m) {
     const box = $('#video'), v = m && m.video, info = vinfo(v);
     const key = info ? [info.k, info.id || info.url, v.live ? 'L' : '', inApk ? appSite : ''].join('|') : '';
     document.body.classList.toggle('watching', !!info);
-    if (info && info.k === 'yt' && inApk && appSite === null) {
-      appSite = undefined;
-      S.videoSite().then(url => { appSite = url; render(); });
-    }
     if (box.dataset.key === key) return;
     box.dataset.key = key;
-    if (!info) { box.innerHTML = ''; if (!appSite) appSite = null; return; }
+    if (!info) { box.innerHTML = ''; return; }
     const badge = v.live ? '<span class="pill live">● LIVE VIDEO</span>' : '<span class="pill">MATCH VIDEO</span>';
     let player = '', foot;
     if (info.k === 'yt') {
       if (!inApk) player = `<div class="frame">${embed(info.id)}</div>`;
       else if (appSite) player = `<div class="frame"><iframe src="${plain(appSite)}/#/player/${info.id}" title="Match video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
-      else player = `<div class="card mut">${appSite === '' ? 'Video cannot play here yet. The organiser needs to open the cricket website once while signed in.' : 'Loading video…'}</div>`;
+      else player = '<div class="card mut">Loading video…</div>';
       foot = `<a class="small" href="${info.url}" target="_blank" rel="noopener">Video not playing? Open in YouTube</a>`;
     } else {
       player = `<div class="frame"><iframe src="${plain(M.facebookEmbed(info.url))}" title="Match video" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
@@ -194,7 +192,7 @@
     if (!L.auto() || !navigator.onLine) return;
     setTimeout(() => latestVersion().then(v => {
       if (cmp(v, WEB_VERSION) <= 0) return;
-      if (inApk) toast('A new version is available.'); else banner(true);
+      if (saved) toast('A new version is available.'); else banner(true);
     }, () => {}), 3000);
   }
 
@@ -207,7 +205,7 @@
       <div class="card"><b>Updates</b>
         <div class="kv"><span>Installed app (APK) version</span><b>${inApk ? esc(APK_VERSION) : shell ? esc((location.search.match(/[?&]apk=([\d.]+)/) || [])[1] || APK_VERSION) : 'Website (no app)'}</b></div>
         <div class="kv"><span>Current web version</span><b>${esc(WEB_VERSION)}</b></div>
-        <div class="kv"><span>Opened from</span><b>${inApk ? 'Saved copy inside the app' : shell ? 'Live website' : 'Website (no app)'}</b></div>
+        <div class="kv"><span>Opened from</span><b>${saved ? 'Saved copy inside the app' : (fromSite || shell) ? 'Live website' : 'Website (no app)'}</b></div>
         <button data-do="upd">Check for Updates</button><div id="updres" class="mut"></div>
         <label class="sw"><input type="checkbox" id="auto" ${L.auto() ? 'checked' : ''}><span>Auto-check when app opens</span></label></div>
       <div class="card"><b>Account</b>${a ? `<div class="mut">Signed in as ${esc(a.email)}</div>
@@ -230,7 +228,7 @@
         const out = $('#updres'); out.textContent = _('Checking…');
         latestVersion().then(v => {
           if (cmp(v, WEB_VERSION) <= 0) { out.textContent = _('You have the latest version.') + ' (' + WEB_VERSION + ')'; return; }
-          fill(out, `<div>A new version is available. (${esc(v)})</div>` + (inApk
+          fill(out, `<div>A new version is available. (${esc(v)})</div>` + (saved
             ? `<div class="mut">The installed app keeps its own screens. The newest version is on your website.</div><a class="btn alt" href="${plain(siteBase())}" target="_blank" rel="noopener">Open the website</a>`
             : `<div class="mut">Your scores and tournaments are kept safely and the page reloads.</div><button data-do="apply">Update now</button>`));
         }, () => { out.textContent = _('Could not check. Check your internet and try again.'); });

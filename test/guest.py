@@ -37,14 +37,30 @@ with sync_playwright() as pw:
     g = guest(); g.wait_for_selector('.big:text("5/0")'); assert g.locator('textarea, input').count() == 0
     run(6); g.wait_for_selector('.big:text("11/0")')
     assert g.locator('.pad, [data-do=run], [data-do=vlink]').count() == 0
+    # inline broadcast rows: a picture sits directly beside each name and its figures
+    for sel in ['.prow.player.strike', '.prow.player:not(.strike)', '.prow.bowler']:
+        row = g.locator(sel); assert row.count() == 1, sel
+        assert row.locator('.face').count() == 1 and row.locator('b').count() == 1 and row.locator('.pr-fig').count() == 1, sel
+        fb, nb = row.locator('.face').bounding_box(), row.locator('b').bounding_box()
+        assert fb['x'] + fb['width'] <= nb['x'] + 2 and abs((fb['y'] + fb['height'] / 2) - (nb['y'] + nb['height'] / 2)) < 60, ('photo not beside name', sel, fb, nb)
+    assert 'SR' in g.locator('.prow.strike').inner_text() and 'Econ' in g.locator('.prow.bowler').inner_text()
+    g.evaluate("var s=document.getElementById('splash'); if(s) s.remove()")
+    g.screenshot(path=str(shots / 'guest-live.png'), full_page=True)
+    g.click('[data-do=mtab][data-v=talk]'); g.wait_for_selector('.cm'); assert 'FOUR' in g.locator('.cmo').inner_text() and 'SIX' in g.locator('.cmo').inner_text()
+    g.screenshot(path=str(shots / 'guest-commentary.png'), full_page=True)
+    g.click('[data-do=mtab][data-v=sum]'); g.wait_for_selector('svg.chart'); g.screenshot(path=str(shots / 'guest-summary.png'), full_page=True)
+    g.click('[data-do=mtab][data-v=live]'); g.wait_for_selector('.prow.bowler')
+    print('PASS: guest sees photos beside striker, non-striker and bowler, plus commentary and chart')
     # profile from the scorecard: this match and tournament, only what was recorded
-    g.locator('table a.name').first.click(); g.wait_for_selector('text=Current match'); g.wait_for_selector('text=Tournament totals')
+    g.click('[data-do=mtab][data-v=card]'); g.locator('table a.name').first.click(); g.wait_for_selector('text=Current match'); g.wait_for_selector('text=Tournament totals')
     assert g.locator('text=No bowling recorded in this match').count() == 1 and g.locator('text=No bowling recorded yet').count() == 1
     g.screenshot(path=str(shots / 'guest-profile.png'), full_page=True)
     run(0); g.wait_for_timeout(1000)
-    g.click('#back'); g.wait_for_selector('.big:text("11/0")')
-    for sel in ['.player', '.bowler', '.card .row.mut a.link']:
-        g.locator(sel).first.click(); g.wait_for_selector('text=Tournament totals'); g.click('#back'); g.wait_for_selector('.score')
+    g.click('#back'); g.click('[data-do=mtab][data-v=live]'); g.wait_for_selector('.big:text("11/0")')
+    for sel in ['.prow.player', '.prow.bowler', '.card .row.mut a.link']:
+        if 'link' in sel: g.click('[data-do=mtab][data-v=card]')
+        g.locator(sel).first.click(); g.wait_for_selector('text=Tournament totals'); g.click('#back')
+        g.click('[data-do=mtab][data-v=live]'); g.wait_for_selector('.score')
     g.click('#back'); g.click('[data-do=tab][data-v=teams]'); g.locator('a.person').last.click(); g.wait_for_selector('text=No batting recorded yet')
     assert g.locator('[data-do=edit], [data-do=photo]').count() == 0
     print('PASS: names open profiles from cards, scorecard, partnerships and team list')
@@ -54,7 +70,7 @@ with sync_playwright() as pw:
     assert [v['live'] for v in tree['featured'].values()] == ['']
     n = guest(); n.wait_for_selector('text=No live match right now'); assert n.locator('a.card.match.done').count() == 1
     n.screenshot(path=str(shots / 'guest-none.png'), full_page=True)
-    n.locator('a.card.match').click(); n.wait_for_selector('text=won by'); n.locator('table a.name').first.click(); n.wait_for_selector('text=This match')
+    n.locator('a.card.match').click(); n.wait_for_selector('text=won by'); n.click('[data-do=mtab][data-v=card]'); n.locator('table a.name').first.click(); n.wait_for_selector('text=This match')
     n.goto(url + '#/guest'); n.click('[data-do=stats]'); n.wait_for_selector('text=Top run scorers')
     print('PASS: no live match shows completed results and statistics')
     # organiser hides it from guests

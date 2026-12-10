@@ -12,6 +12,7 @@
   if (solo) { document.body.className = 'solo'; document.body.innerHTML = embed(solo[1]); return; }
   let tab = 'matches', filter = 'all', live = null, handlers = {}, guestView = null;
   let pq = '', pteam = '', prole = '';
+  let mtab = 'live', mtabFor = '', cinn = null;
   const pub = { list: null, seen: {}, at: 0, busy: false };
 
   function toast(msg) { const t = $('#toast'); t.textContent = _(msg); t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3500); }
@@ -63,11 +64,13 @@
   const noPick = inApk || shell;                               // the installed app cannot open the photo gallery
   const picture = (t, key) => M.safePhoto(t.media && t.media[key]);
   const initials = name => String(name).split(/\s+/).filter(Boolean).slice(0, 2).map(w => Array.from(w)[0]).join('').toUpperCase();
-  function face(t, key, name, size) {
+  const AVATAR = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="11" fill="currentColor"/><path d="M13 60c1-14 9-22 19-22s18 8 19 22z" fill="currentColor"/><path d="M20 19c1-8 6-12 12-12s11 4 12 12z" fill="#f5b825"/></svg>';   // original default player picture
+  function face(t, key, name, size, player) {
     const src = picture(t, key);
-    return src ? `<img class="face ${size || ''}" src="${src}" alt="">` : `<span class="face ${size || ''}" aria-hidden="true">${esc(initials(name))}</span>`;
+    if (src) return `<img class="face ${size || ''}" src="${src}" alt="">`;
+    return player ? `<span class="face avatar ${size || ''}" aria-hidden="true">${AVATAR}</span>` : `<span class="face ${size || ''}" aria-hidden="true">${esc(initials(name))}</span>`;
   }
-  const playerFace = (t, team, p, size) => face(t, `p${+team}_${+p}`, t.teams[team].players[p], size);
+  const playerFace = (t, team, p, size) => face(t, `p${+team}_${+p}`, t.teams[team].players[p], size, true);
   const logo = (t, team, size) => face(t, 't' + +team, t.teams[team].name, 'logo ' + (size || ''));
   const profile = (t, key) => (t.profiles && t.profiles[key]) || {};
   const rate = (n, d, k) => d ? (n * k / d).toFixed(1) : '-';
@@ -561,50 +564,52 @@
       ${s.fow.length ? `<div class="mut">Fall of wickets: ${s.fow.map(f => `${f.runs}/${f.wkt} ${who(inn.bat, f.p)} (${E.overs(f.balls)})`).join(', ')}</div>` : ''}</div>`;
   }
 
-  function match(t, mid, admin, back, note) {
-    const m = t.matches[mid];
-    if (!m) { header(H('Match'), back); nav(null); return view('<div class="card">Match not found.</div>'); }
-    header(`<span>Match ${+m.n}</span>`, back); nav(null);
-    const base = location.hash.replace(/\/m\/m\d+$/, '') + '/m/' + mid;
+
+  /* ---------- match screens ---------- */
+  function matchHead(t, m, st, compact) {
+    const when = M.when(m.when);
+    return `<section class="mhead ${st} ${compact ? 'small' : ''}">${Art.stadium()}<div class="mh-in">
+      <div class="mh-top"><span class="pill ${st}">${{ next: 'UPCOMING', live: 'LIVE', done: 'RESULT' }[st]}</span><span class="mh-t">${esc(t.name)}${t.place ? ' · ' + esc(t.place) : ''}</span></div>
+      <div class="mh-teams">${[m.a, m.b].map(x => `<div class="mh-team">${logo(t, x, 'lg')}<b>${esc(t.teams[x].name)}</b><span>${teamScore(t, m, x)}</span></div>`).join('<span class="mh-v">v</span>')}</div>
+      <div class="mh-sub">Round ${+m.round} · Match ${+m.n}${when ? ' · ' + esc(when) : ''}</div></div></section>`;
+  }
+  const chipClass = lab => /^4$/.test(lab) ? 'four' : /^6$/.test(lab) ? 'six' : /^W(\+\d+)?$/.test(lab) ? 'out' : /^0$/.test(lab) ? 'dot' : /^\d*(wd|nb|b|lb)$/i.test(lab) ? 'ext' : '';
+  const chipText = lab => lab === '0' ? '•' : lab;
+
+  function liveTab(t, m, mid, admin, base, res, done, i, inn) {
     const A = t.teams[m.a].name, B = t.teams[m.b].name;
-    const i = m.innings.length - 1, inn = m.innings[i], res = E.result(t, m);
-    const done = inn && E.inningsDone(t, m, i);
-    const save = () => { put(t, 'matches/' + mid); render(); };
-    let html = note ? `<div class="card mut">${esc(_(note))}</div>` : '';
-    if (M.when(m.when)) html += `<div class="mut center">${esc(M.when(m.when))}${t.place ? ' · ' + esc(t.place) : ''}</div>`;
-    else if (t.place) html += `<div class="mut center">${place(t)}</div>`;
+    let html = '';
     if (!inn) {
-      html += `<div class="card"><div class="versus">${logo(t, m.a, 'lg')}<span>v</span>${logo(t, m.b, 'lg')}</div><b>${esc(A)} v ${esc(B)}</b><div class="mut">${+t.overs}-over match · not started</div>
+      html += `<div class="card"><b>${esc(A)} v ${esc(B)}</b><div class="mut">${+t.overs}-over match · not started</div>
         ${res.done ? `<div>${resText(t, res)}</div>` : ''}
         ${admin && !res.done ? `<h2>Who bats first?</h2><button data-do="start" data-v="${m.a}">${esc(A)}</button><button data-do="start" data-v="${m.b}">${esc(B)}</button><button class="danger" data-do="nr">Abandon (no result)</button>` : ''}
         ${admin && res.done ? '<button class="alt" data-do="undo">Undo no result</button>' : ''}</div>`;
     } else {
       const s = E.summary(inn), bat = t.teams[inn.bat], fieldId = inn.bat === m.a ? m.b : m.a, field = t.teams[fieldId], c = inn.cur;
-      const rr = s.balls ? (s.runs * 6 / s.balls).toFixed(2) : '0.00';
-      let chase = '';
-      if (i === 1) {
-        const target = E.summary(m.innings[0]).runs + 1;
-        chase = `<div>Target ${target}${res.done ? '' : ` · need ${Math.max(0, target - s.runs)} from ${t.overs * 6 - s.balls} balls`}</div>`;
-      }
-      const batCard = (p, strike) => {
+      const rr = s.balls ? (s.runs * 6 / s.balls).toFixed(2) : '0.00', ch = E.chase(t, m, i);
+      const chase = ch ? `<div class="chase"><div class="grid3"><div><b>${ch.target}</b><span>Target</span></div><div><b>${ch.need}</b><span>Need</span></div><div><b>${ch.left}</b><span>Balls left</span></div></div>
+          <div class="grid3"><div><b>${rr}</b><span>Run rate</span></div><div><b>${ch.rrr === null ? '-' : ch.rrr.toFixed(2)}</b><span>Required run rate</span></div><div><b>${s.wkts}</b><span>Wickets</span></div></div>
+          <div class="bar"><i style="width:${Math.min(100, Math.round(ch.runs * 100 / ch.target))}%"></i></div></div>` : '';
+      const batRow = (p, strike) => {
         if (p === null) return '';
         const b = s.bat[p] || { r: 0, b: 0, f: 0, x: 0 };
-        return `<a class="player ${strike ? 'strike' : ''}" href="${esc(base)}/p/${inn.bat}_${p}">${playerFace(t, inn.bat, p, 'lg')}<span class="tag">${strike ? 'ON STRIKE' : 'NON-STRIKER'}</span>
-          <b>${esc(bat.players[p])}${strike ? ' *' : ''}</b><span class="figure">${b.r} <small>(${b.b})</small></span><small>4s ${b.f} · 6s ${b.x} · SR ${rate(b.r, b.b, 100)}</small></a>`;
+        return `<a class="prow player ${strike ? 'strike' : ''}" href="${esc(base)}/p/${inn.bat}_${p}">${playerFace(t, inn.bat, p, 'lg')}<span class="pr-main"><span class="tag">${strike ? 'ON STRIKE' : 'NON-STRIKER'}</span>
+          <b>${esc(bat.players[p])}${strike ? ' *' : ''}</b><small>4s ${b.f} · 6s ${b.x} · SR ${rate(b.r, b.b, 100)}</small></span><span class="pr-fig">${b.r} <small>(${b.b})</small></span></a>`;
       };
-      const bowlCard = () => {
+      const bowlRow = () => {
         if (c.bw === null) return '';
         const w = s.bowl[c.bw] || { balls: 0, r: 0, w: 0, m: 0 };
-        return `<a class="bowler" href="${esc(base)}/p/${fieldId}_${c.bw}">${playerFace(t, fieldId, c.bw)}<span class="grow"><span class="tag">BOWLING</span><b>${esc(field.players[c.bw])}</b>
-          <small>Overs ${E.overs(w.balls)} · Maidens ${w.m || 0} · Runs ${w.r} · Wickets ${w.w} · Econ ${rate(w.r, w.balls, 6)}</small></span></a>`;
+        return `<a class="prow bowler" href="${esc(base)}/p/${fieldId}_${c.bw}">${playerFace(t, fieldId, c.bw, 'lg')}<span class="pr-main"><span class="tag">BOWLING</span><b>${esc(field.players[c.bw])}</b>
+          <small>Overs ${E.overs(w.balls)} · Maidens ${w.m || 0} · Econ ${rate(w.r, w.balls, 6)}</small></span><span class="pr-fig">${w.w}-${w.r}</span></a>`;
       };
       const pair = E.partnerships(inn).find(q => q.open);
-      const thisOver = s.overs[c.bw === null && s.balls ? Math.ceil(s.balls / 6) - 1 : Math.floor(s.balls / 6)] || [];
-      html += `<div class="score ${admin && !res.done ? 'compact' : ''}"><div class="mut">${esc(A)} v ${esc(B)} · ${+t.overs}-over match</div><div class="name">${logo(t, inn.bat, 'sm')}<b>${esc(bat.name)}</b></div>
-        <div class="big">${s.runs}/${s.wkts}</div><div>Overs ${E.overs(s.balls)} · Run rate ${rr}</div>${chase}
-        ${res.done ? `<h3>${resText(t, res)}</h3>` : done ? '<h3>Innings complete</h3>' : `<div class="pair">${batCard(c.s, true)}${batCard(c.ns)}</div>
-        ${pair ? `<div class="mut">Partnership ${pair.runs} (${pair.balls})</div>` : ''}${bowlCard()}`}
-        ${s.freeHit && !done ? '<div><b>FREE HIT</b></div>' : ''}<div class="balls">${thisOver.map(x => `<span class="${/^4$/.test(x) ? 'four' : /^6$/.test(x) ? 'six' : /^W/.test(x) ? 'out' : ''}">${esc(x)}</span>`).join('')}</div></div>`;
+      const recent = s.overs.map((chips, k) => [k, chips]).filter(x => x[1]).slice(-2);
+      html += `<div class="score ${admin && !res.done ? 'compact' : ''}"><div class="name">${logo(t, inn.bat, 'sm')}<b>${esc(bat.name)}</b></div>
+        <div class="big">${s.runs}/${s.wkts}</div><div class="ovl">Overs ${E.overs(s.balls)} · Run rate ${rr}</div>${chase}
+        ${res.done ? `<h3>${resText(t, res)}</h3>` : done ? '<h3>Innings complete</h3>' : `<div class="rows">${batRow(c.s, true)}${batRow(c.ns, false)}${bowlRow()}</div>
+        ${pair ? `<div class="mut">Partnership ${pair.runs} (${pair.balls})</div>` : ''}`}
+        ${s.freeHit && !done ? '<div><b>FREE HIT</b></div>' : ''}
+        <div class="recent">${recent.map(([k, chips]) => `<div class="ov"><b>Over ${k + 1}</b><span class="balls">${chips.map(x => `<span class="${chipClass(x)}">${esc(chipText(x))}</span>`).join('')}</span></div>`).join('')}</div></div>`;
       if (res.done && m.potm) {
         const [team, p] = m.potm.split('_').map(Number);
         if (t.teams[team] && t.teams[team].players[p] !== undefined)
@@ -641,7 +646,92 @@
         ${res.done && !res.nr ? '<button data-do="potm">Choose Player of the Match</button>' : ''}
         <div class="mut">These buttons do not control the camera. Start and stop filming in your streaming app.</div></div>`;
     }
-    if (inn) html += '<h2>Scorecard</h2>' + m.innings.map((_, k) => scorecard(t, m, k, base)).join('');
+    return html;
+  }
+
+  /* Ball-by-ball text written only from what was recorded: runs, extras, wickets, how out, bowler and batter. */
+  function say(e, bat, fld) {
+    const b = e.b, bn = esc(bat.players[b.s]), wn = esc(fld.players[b.bw]), ur = L.get() === 'ur', n = e.runs;
+    if (b.t === 'w') {
+      const out = esc(bat.players[b.out]);
+      if (b.how === 'run out') return ur ? `وکٹ! ${out} رن آؤٹ${n ? '، ' + n + ' رن' : ''}` : `WICKET! ${out} run out${n ? ', ' + n + ' run' + (n === 1 ? '' : 's') : ''}`;
+      return ur ? `وکٹ! ${out} آؤٹ (${esc(_(b.how))})، باؤلر ${wn}` : `WICKET! ${out} ${esc(b.how)}, bowler ${wn}`;
+    }
+    if (b.t === 'wd') return ur ? `وائیڈ، ${n} رن` : `Wide, ${n} run${n === 1 ? '' : 's'}`;
+    if (b.t === 'nb') return ur ? `نو بال، ${n} رن، اگلی گیند فری ہٹ` : `No-ball, ${n} run${n === 1 ? '' : 's'}, free hit next`;
+    if (b.t === 'b') return ur ? `${wn} کی گیند، ${n} بائی` : `${wn} to ${bn}, ${n} bye${n === 1 ? '' : 's'}`;
+    if (b.t === 'lb') return ur ? `${wn} کی گیند، ${n} لیگ بائی` : `${wn} to ${bn}, ${n} leg bye${n === 1 ? '' : 's'}`;
+    if (n === 4) return ur ? `چوکا! ${wn} کی گیند پر ${bn}` : `${wn} to ${bn}, FOUR`;
+    if (n === 6) return ur ? `چھکا! ${wn} کی گیند پر ${bn}` : `${wn} to ${bn}, SIX`;
+    if (n === 0) return ur ? `${wn} کی گیند پر ${bn}، کوئی رن نہیں` : `${wn} to ${bn}, no run`;
+    return ur ? `${wn} کی گیند پر ${bn}، ${n} رن` : `${wn} to ${bn}, ${n} run${n === 1 ? '' : 's'}`;
+  }
+  function commentary(t, m) {
+    if (!m.innings.length) return '<div class="card mut">Match not started yet.</div>';
+    const k = cinn === null || cinn >= m.innings.length ? m.innings.length - 1 : cinn, inn = m.innings[k];
+    const bat = t.teams[inn.bat], fld = t.teams[inn.bat === m.a ? m.b : m.a], tl = E.timeline(inn);
+    const overs = {};
+    tl.forEach(e => (overs[e.over] = overs[e.over] || []).push(e));
+    const chip = e => { const b = e.b; return b.t === 'w' ? 'W' : b.t === 'run' ? String(b.r) : b.t === 'wd' ? 'Wd' : b.t === 'nb' ? 'Nb' : b.t.toUpperCase(); };
+    const picker = m.innings.length > 1 ? `<div class="chips">${m.innings.map((x, j) => `<button class="${j === k ? 'on' : ''}" data-do="minn" data-v="${j}">${esc(t.teams[x.bat].name)}</button>`).join('')}</div>` : '';
+    return picker + (Object.keys(overs).map(Number).sort((x, y) => y - x).map(o => {
+      const es = overs[o], runs = es.reduce((q, e) => q + e.runs, 0), wk = es.filter(e => e.b.t === 'w').length, last = es[es.length - 1];
+      return `<div class="card cmo"><div class="cm-h"><b>Over ${o + 1}</b><span class="mut">${runs} ${runs === 1 ? 'run' : 'runs'}${wk ? ` · ${wk} ${wk === 1 ? 'wicket' : 'wickets'}` : ''}</span><b>${last.cum}/${last.wk}</b></div>
+        ${es.slice().reverse().map(e => `<div class="cm ${chipClass(chip(e))}"><span class="cm-o">${o}.${e.ball}</span><span class="balls"><span class="${chipClass(chip(e))}">${esc(chipText(chip(e)))}</span></span><span class="cm-t">${say(e, bat, fld)}</span></div>`).join('')}</div>`;
+    }).join('') || '<div class="card mut">No balls recorded yet.</div>');
+  }
+
+  function chart(t, m) {
+    const W = 340, H = 170, P = 26, series = m.innings.map(inn => E.timeline(inn));
+    const maxR = Math.max(10, ...series.map(tl => tl.length ? tl[tl.length - 1].cum : 0)), maxO = Math.max(1, +t.overs);
+    const X = o => P + o / maxO * (W - P - 10), Y = r => H - P - r / maxR * (H - P - 12), colors = ['#17408f', '#19b36b'];
+    const grid = [0, .25, .5, .75, 1].map(f => `<line x1="${P}" x2="${W - 10}" y1="${Y(maxR * f)}" y2="${Y(maxR * f)}" stroke="#d9deea" stroke-width="1"/><text x="${P - 4}" y="${Y(maxR * f) + 4}" text-anchor="end" font-size="10" fill="#666b85">${Math.round(maxR * f)}</text>`).join('');
+    const xs = [0, Math.round(maxO / 2), maxO].map(o => `<text x="${X(o)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#666b85">${o}</text>`).join('');
+    const lines = series.map((tl, j) => `<polyline fill="none" stroke="${colors[j]}" stroke-width="3" stroke-linejoin="round" points="${[[0, 0]].concat(tl.map(e => [e.balls / 6, e.cum])).map(([o, r]) => X(o).toFixed(1) + ',' + Y(r).toFixed(1)).join(' ')}"/>` +
+      tl.filter(e => e.b.t === 'w').map(e => `<circle cx="${X(e.balls / 6).toFixed(1)}" cy="${Y(e.cum).toFixed(1)}" r="4.5" fill="#d7263d" stroke="#fff" stroke-width="1.5"/>`).join('')).join('');
+    return `<div class="card"><svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Run progression">${grid}${xs}${lines}</svg>
+      <div class="legend">${m.innings.map((inn, j) => `<span><i style="background:${colors[j]}"></i>${esc(t.teams[inn.bat].name)}</span>`).join('')}<span><i class="wk"></i>Wickets</span></div></div>`;
+  }
+  function summaryTab(t, m, base) {
+    if (!m.innings.length) return '<div class="card mut">Match not started yet.</div>';
+    const res = E.result(t, m);
+    let html = `<div class="resbanner ${res.done ? 'done' : ''}"><div class="rb-t">${res.done ? resText(t, res) : 'Match in progress'}</div>
+      <div class="rb-s">${m.innings.map(x => `<span><b>${esc(t.teams[x.bat].name)}</b> ${scoreLine(t, m, m.innings.indexOf(x))}</span>`).join('')}</div></div>`;
+    if (res.done && m.potm) {
+      const [team, p] = m.potm.split('_').map(Number);
+      if (t.teams[team] && t.teams[team].players[p] !== undefined)
+        html += `<a class="card potm" href="${esc(base)}/p/${team}_${p}">${playerFace(t, team, p, 'lg')}<span class="grow"><span class="tag">PLAYER OF THE MATCH</span><b>${esc(t.teams[team].players[p])}</b><span class="mut">${esc(t.teams[team].name)}</span></span></a>`;
+    }
+    html += '<h2>Run progression</h2>' + chart(t, m) + '<h2>Top performers</h2>';
+    m.innings.forEach(inn => {
+      const s = E.summary(inn), fieldId = inn.bat === m.a ? m.b : m.a;
+      const tb = s.order.map(p => [p, s.bat[p]]).sort((x, y) => y[1].r - x[1].r || x[1].b - y[1].b)[0];
+      const tw = s.bowlOrder.map(p => [p, s.bowl[p]]).sort((x, y) => y[1].w - x[1].w || x[1].r - y[1].r)[0];
+      const row = (team, p, label, fig) => `<a class="person" href="${esc(base)}/p/${team}_${p}">${playerFace(t, team, p, 'lg')}<span class="grow"><b>${esc(t.teams[team].players[p])}</b><span class="mut">${esc(t.teams[team].name)} · ${label}</span></span><span class="num">${fig}</span></a>`;
+      html += `<div class="card">${tb && tb[1].r > 0 ? row(inn.bat, tb[0], 'Batting', `${tb[1].r} (${tb[1].b})`) : ''}${tw && tw[1].balls ? row(fieldId, tw[0], 'Bowling', `${tw[1].w}-${tw[1].r}`) : ''}</div>`;
+    });
+    return html;
+  }
+
+  function match(t, mid, admin, back, note) {
+    const m = t.matches[mid];
+    if (!m) { header(H('Match'), back); nav(null); return view('<div class="card">Match not found.</div>'); }
+    header(`<span>Match ${+m.n}</span>`, back); nav(null);
+    const base = location.hash.replace(/\/m\/m\d+$/, '') + '/m/' + mid;
+    const A = t.teams[m.a].name, B = t.teams[m.b].name;
+    const i = m.innings.length - 1, inn = m.innings[i], res = E.result(t, m);
+    const done = inn && E.inningsDone(t, m, i);
+    const save = () => { put(t, 'matches/' + mid); render(); };
+    if (mtabFor !== base) { mtabFor = base; mtab = 'live'; cinn = null; }
+    const st = E.status(t, m);
+    let html = note ? `<div class="card mut">${esc(_(note))}</div>` : '';
+    html += matchHead(t, m, st, admin && !!inn && st === 'live');
+    const tabs = [['live', 'Live'], ['card', 'Scorecard'], ['talk', 'Commentary'], ['sum', 'Summary']];
+    html += `<div class="tabs mtabs">${tabs.map(([k, n]) => `<button class="${mtab === k ? 'on' : ''}" data-do="mtab" data-v="${k}">${n}</button>`).join('')}</div>`;
+    if (mtab === 'card') html += inn ? m.innings.map((x, k) => scorecard(t, m, k, base)).join('') : '<div class="card mut">Match not started yet.</div>';
+    else if (mtab === 'talk') html += commentary(t, m);
+    else if (mtab === 'sum') html += summaryTab(t, m, base);
+    else html += liveTab(t, m, mid, admin, base, res, done, i, inn);
     const add = ball => { if (E.addBall(t, m, ball)) save(); };
     const askLink = (kind, title, done) => modal(`<h3>${title}</h3><label>${kind === 'fb' ? 'Paste the Facebook video or live link' : 'Paste the YouTube link'}</label><input id="yt" autocapitalize="off" spellcheck="false"><button id="ok">Save</button>`,
       box => box.querySelector('#ok').onclick = () => {
@@ -651,6 +741,8 @@
         closeModal(); done(val); save();
       });
     view(html, {
+      mtab: v => { mtab = v; render(); },
+      minn: v => { cinn = +v; render(); },
       date: () => modal('<h3>Match date and time</h3><input id="dt" type="datetime-local"><button id="ok">Save</button><button class="alt" id="clear">Remove date</button>', box => {
         box.querySelector('#ok').onclick = () => {
           const d = new Date(box.querySelector('#dt').value);

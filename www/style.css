@@ -46,7 +46,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;
 #modal[hidden],#toast[hidden]{display:none}
 .sheet{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}.sheet h3{margin:0 0 4px}
 #toast{position:fixed;left:16px;right:16px;bottom:20px;z-index:6;background:var(--ink);color:#fff;padding:12px;border-radius:12px;text-align:center}
-.compact{padding:12px}.compact .big{font-size:36px}.compact .face.lg{display:none}.compact .pair{margin:8px 0 4px}.compact .player{padding:6px}.compact .figure{font-size:20px}
+.compact{padding:12px}.compact .big{font-size:36px}.compact .pair{margin:8px 0 4px}.compact .player{padding:6px}.compact .figure{font-size:20px}
 .compact .bowler{padding:6px 10px;margin-top:4px}.compact .face{width:30px;height:30px}.compact .balls{margin-top:6px}
 .btn.guest{background:var(--gold);border-color:var(--gold);color:#241a00;font-size:20px;padding:16px;margin-top:0}.btn.guest small{display:block;font-size:13px;font-weight:500}
 .link{color:var(--g);font-weight:600;text-decoration:underline}
@@ -96,3 +96,44 @@ html.ur body{font-family:'Noto Naskh Arabic','Noto Nastaliq Urdu','Jameel Noori 
 html.ur button,html.ur input,html.ur textarea,html.ur select{font-family:inherit}
 [dir=rtl] th,[dir=rtl] td{text-align:left}[dir=rtl] th:first-child,[dir=rtl] td:first-child{text-align:right}
 [dir=rtl] .small{text-align:left}[dir=rtl] .hbtn:first-of-type{margin-inline-start:0}
+
+/* ---- Match screens (premium) ---- */
+.face.avatar{background:linear-gradient(160deg,#e8edf9,#cfd8ee);color:#8b97bd;overflow:hidden;align-items:end}.face.avatar svg{width:100%;height:100%}
+.face.lg.logo{width:58px;height:58px}
+.mhead{position:relative;overflow:hidden;border-radius:22px;color:#fff;background:#07122e;margin-bottom:10px;box-shadow:var(--card-shadow)}
+.mhead .stadium{position:absolute;inset:0;width:100%;height:100%;opacity:.55}.mhead:after{content:'';position:absolute;inset:0;background:linear-gradient(#07122ecc,#07122ef0)}
+.mh-in{position:relative;z-index:1;padding:14px 14px 12px}.mh-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mh-t{font-size:13px;font-weight:700;color:#ffd35a;letter-spacing:.3px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mh-teams{display:flex;align-items:center;justify-content:space-around;gap:6px}.mh-team{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;min-width:0;gap:4px}
+.mh-team b{font-size:15px}.mh-team span{font-size:14px;color:#ffd35a;font-weight:700}.mh-v{color:#ffffff99;font-weight:800;font-size:13px}
+.mh-sub{text-align:center;font-size:12px;color:#c3c7ea;margin-top:10px}
+.mhead.small .face.lg{width:36px;height:36px;font-size:13px}.mhead.small .mh-teams{flex-direction:row}.mhead.small .mh-team{flex-direction:row;justify-content:center}
+.mhead.small .mh-sub{display:none}.mhead.small .mh-top{margin-bottom:6px}
+.mtabs button{border-radius:12px;font-size:12px;padding:10px 0;white-space:nowrap}
+.score .name{margin-bottom:2px}.score .ovl{color:#c3c7ea;font-size:14px;margin:2px 0 8px}.score h3{margin:8px 0;color:#fff}
+.chase{background:#ffffff10;border-radius:14px;padding:10px;margin-bottom:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-bottom:8px}.grid3 b{display:block;font-size:20px;color:#fff}.grid3 span{font-size:11px;color:#c3c7ea}
+.bar{height:8px;border-radius:6px;background:#ffffff26;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:6px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;text-align:start;padding:8px 10px!important;border-radius:16px;background:#ffffff12;border:2px solid transparent;color:#fff;text-decoration:none}
+.prow.strike{border-color:var(--gold);background:#f5b82524}.prow .face.lg{width:60px;height:60px;border:2px solid #ffffff55}.prow.strike .face.lg{border-color:var(--gold)}
+.pr-main{display:flex;flex-direction:column;flex:1;min-width:0}.pr-main b{font-size:16px;line-height:1.25}.pr-main small{color:#c3c7ea;font-size:12px}
+.pr-fig{font-size:26px;font-weight:800;color:var(--gold);white-space:nowrap}.pr-fig small{font-size:13px;color:#c3c7ea;font-weight:600}
+.prow .tag{margin:0 0 1px}.prow.bowler{background:#19b36b22}.prow.bowler .tag{color:#7be3b3;opacity:1}
+.compact .prow .face.lg{width:48px;height:48px}.compact .big{font-size:38px}.compact .pr-fig{font-size:22px}
+.recent{margin-top:10px}.recent .ov{display:flex;align-items:center;gap:10px;margin-top:6px}.recent .ov>b{font-size:12px;color:#c3c7ea;min-width:50px}
+.score .balls{margin:0}.balls span.ext{background:#dfe3f5;color:#4a5190;font-size:11px}.balls span.dot{background:#e9ecf7;color:#8b90ab}
+.balls span.four{background:var(--gold);color:#2b1d00}.balls span.six{background:var(--green);color:#fff}
+.cmo .cm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;border-bottom:2px solid var(--line);margin-bottom:4px}
+.cm{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.cm:last-child{border-bottom:0}
+.cm-o{font-weight:700;color:var(--mut);min-width:34px;font-size:13px}.cm .balls{margin:0}.cm-t{flex:1;min-width:0;font-size:14px}
+.cm.four .cm-t,.cm.six .cm-t{font-weight:700}.cm.out .cm-t{font-weight:700;color:var(--red)}
+.resbanner{background:linear-gradient(160deg,var(--gd),var(--g));color:#fff;border-radius:18px;padding:16px;margin-bottom:10px;text-align:center;border-bottom:4px solid var(--gold)}
+.rb-t{font-size:20px;font-weight:800;color:var(--gold)}.rb-s{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:15px}
+.chart{width:100%;height:auto;display:block}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}.legend i.wk{background:var(--red)}
+[dir=rtl] .pr-fig{text-align:start}
+/* scorer's screen: everything incl. the run buttons fits on one phone screen */
+.compact .prow{padding:5px 8px!important;gap:10px}.compact .prow .face.lg{width:42px;height:42px;border-width:1px}.compact .pr-main b{font-size:15px}.compact .pr-main small{font-size:11px}
+.compact .rows{gap:5px}.compact .recent{margin-top:6px}.compact .ovl{margin-bottom:6px}.compact .prow .tag{display:none}
+.mtabs{margin-bottom:8px}

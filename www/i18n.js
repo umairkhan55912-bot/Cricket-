@@ -112,6 +112,9 @@
     'The installed app keeps its own screens. The newest version is on your website.': 'انسٹال شدہ ایپ اپنی سکرینیں رکھتی ہے۔ تازہ ترین ورژن آپ کی ویب سائٹ پر ہے۔', 'Open the website': 'ویب سائٹ کھولیں',
     'Chat': 'چیٹ',
     'Opened from': 'یہاں سے کھلا', 'Saved copy inside the app': 'ایپ کے اندر محفوظ کاپی', 'Live website': 'لائیو ویب سائٹ',
+    'Commentary': 'کمنٹری', 'Summary': 'خلاصہ', 'Required run rate': 'مطلوبہ رن ریٹ', 'Need': 'درکار', 'Balls left': 'باقی گیندیں',
+    'Recent overs': 'حالیہ اوورز', 'Over': 'اوور', 'Match not started yet.': 'میچ ابھی شروع نہیں ہوا۔', 'Match in progress': 'میچ جاری ہے',
+    'Run progression': 'رنز کا سفر', 'No balls recorded yet.': 'ابھی کوئی گیند درج نہیں ہوئی۔', 'Wd': 'وائیڈ', 'Nb': 'نو بال', 'Wickets': 'وکٹیں',
     'v': 'بمقابلہ', 'Install the update and reload': 'اپ ڈیٹ لگائیں اور دوبارہ لوڈ کریں', 'Later': 'بعد میں', 'A new version is available.': 'نیا ورژن دستیاب ہے۔'
   };
   const UNITS = { run: 'رن', runs: 'رنز', wicket: 'وکٹ', wickets: 'وکٹیں', ball: 'گیند', balls: 'گیندیں', over: 'اوور', overs: 'اوورز', team: 'ٹیم', teams: 'ٹیمیں', player: 'کھلاڑی', players: 'کھلاڑی', match: 'میچ', matches: 'میچز' };
@@ -132,6 +135,7 @@
     if (c.indexOf(' · ') > 0) return c.split(' · ').map(x => one(x.trim())).join(' · ');
     let r;
     if ((r = c.match(/^(\d+) (run|runs|wicket|wickets|ball|balls|over|overs|team|teams|player|players|match|matches)$/))) return r[1] + ' ' + UNITS[r[2]];
+    if ((r = c.match(/^(4s|6s) (\S+)$/))) return (r[1] === '4s' ? 'چوکے ' : 'چھکے ') + r[2];
     if ((r = c.match(/^(\d+)-over match$/))) return r[1] + ' اوور کا میچ';
     if ((r = c.match(/^need (\d+) from (\d+) balls$/))) return `${r[1]} رنز درکار، ${r[2]} گیندوں میں`;
     if ((r = c.match(/^Extras (\d+) \(wd (\d+), nb (\d+), b (\d+), lb (\d+)\)$/))) return `اضافی ${r[1]} (وائیڈ ${r[2]}، نو بال ${r[3]}، بائی ${r[4]}، لیگ بائی ${r[5]})`;

@@ -230,6 +230,25 @@
   /* Live for guests: being scored, or marked as live video and not finished. */
   const isLive = (t, m) => status(t, m) === 'live' || (!!(m.video && m.video.live) && status(t, m) === 'next');
 
-  const api = { isLive, playerInMatch, partnerships, playerStats, normalize, schedule, summary, overs, inningsDone, result, status, table, startInnings, addBall, undo, maxWickets, legal };
+  /* One entry per recorded delivery, in order, with its over.ball number and the running score.
+     A wide or no-ball carries the number of the delivery that is bowled again. Used for commentary and the run chart. */
+  function timeline(inn) {
+    const out = []; let legalN = 0, wk = 0, runs = 0;
+    (inn ? inn.balls : []).forEach((b, i) => {
+      const x = ballRuns(b), ok = legal(b), over = Math.floor(legalN / 6), ball = legalN % 6 + 1;
+      if (ok) legalN++;
+      runs += x.total; if (b.t === 'w') wk++;
+      out.push({ i, over, ball, ok, runs: x.total, bat: x.bat, cum: runs, wk, balls: legalN, b });
+    });
+    return out;
+  }
+  /* Required run rate for the second innings: runs still needed per over from the balls left. */
+  function chase(t, m, i) {
+    if (i !== 1 || !m.innings[0]) return null;
+    const target = summary(m.innings[0]).runs + 1, s = summary(m.innings[1]);
+    const need = Math.max(0, target - s.runs), left = Math.max(0, t.overs * 6 - s.balls);
+    return { target, need, left, rrr: left ? need * 6 / left : null, runs: s.runs };
+  }
+  const api = { timeline, chase, isLive, playerInMatch, partnerships, playerStats, normalize, schedule, summary, overs, inningsDone, result, status, table, startInnings, addBall, undo, maxWickets, legal };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine = api;
 })(this);

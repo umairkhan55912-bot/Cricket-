@@ -71,3 +71,25 @@ test('partnerships and tournament player figures', () => {
   assert.deepStrictEqual([st['1_0'].wkts, st['1_0'].conceded, st['1_0'].bowlBalls], [1, 12, 4]);
   m.nr = true; assert.deepStrictEqual(E.playerStats(t), {});
 });
+
+test('timeline: over.ball labels, extras carry the next ball number, running score and wickets', () => {
+  const t = mk(2, 5), m = { id: 'm1', n: 1, a: 0, b: 1, innings: [] };
+  E.startInnings(m, 0); set(m, 0, 1, 0);
+  play(t, m, [1, { t: 'wd', r: 0 }, 4, 0, { t: 'nb', r: 2 }, 6, 0, { t: 'w', how: 'bowled', d: '', r: 0 }]);
+  const tl = E.timeline(m.innings[0]);
+  assert.deepStrictEqual(tl.map(x => `${x.over}.${x.ball}`), ['0.1', '0.2', '0.2', '0.3', '0.4', '0.4', '0.5', '0.6']);
+  assert.deepStrictEqual(tl.map(x => x.cum), [1, 2, 6, 6, 9, 15, 15, 15]);
+  assert.deepStrictEqual(tl.map(x => x.ok), [true, false, true, true, false, true, true, true]);
+  assert.strictEqual(tl.at(-1).wk, 1); assert.strictEqual(tl.at(-1).balls, 6);
+  assert.strictEqual(tl.at(-1).cum, E.summary(m.innings[0]).runs, 'timeline total must equal the scorecard total');
+});
+
+test('chase: target, runs needed, balls left and required run rate', () => {
+  const t = mk(2, 5), m = { id: 'm1', n: 1, a: 0, b: 1, innings: [] };
+  E.startInnings(m, 0); set(m, 0, 1, 0); play(t, m, [6, 6, 4, 4, 0, 0, 1, 1, 1, 1, 1, 1]);   // 2 overs: 26
+  m.innings[0].ended = true; E.startInnings(m, 1); set(m, 0, 1, 0); play(t, m, [4, 2, 0]);
+  const c = E.chase(t, m, 1);
+  assert.deepStrictEqual([c.target, c.need, c.left], [27, 21, 9]);
+  assert.ok(Math.abs(c.rrr - 14) < 1e-9, 'required rate is 21 runs from 9 balls = 14.00 an over');
+  assert.strictEqual(E.chase(t, m, 0), null);
+});

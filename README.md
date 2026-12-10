@@ -1,7 +1,14 @@
-# Cricket Live Pro (version 2.0)  ·  Developed by Umair Khan
+# Cricket Live Pro (version 2.1)  ·  Developed by Umair Khan
 
 Cricket Live Pro is the new name of Umair Khan Cricket. It installs **as an update over the old app** (same package
 `com.umairkhan.cricket`, same signing key, version code 7), so no second app appears.
+
+## Version 2.1: start-up fix
+2.0 could stay on "Opening..." because the app's WebView has no navigation handler (a redirect to another address is
+not followed). The start page (`tools/loader.html`) now never changes address. It downloads the latest page from the
+website and writes it into itself, so browser storage stays the same as in 1.x and saved tournaments remain visible.
+With no internet it uses the page it saved last time, and if it has never been online it shows the copy stored inside
+the APK in a frame. Install `CricketLivePro-2.1.apk` over 2.0 or 1.5 (same key, version code 8).
 
 ## How updates now work
 * The installed app opens a small start page. It checks your website

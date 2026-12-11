@@ -267,3 +267,17 @@ html.ur button,html.ur input,html.ur textarea,html.ur select{font-family:inherit
 }
 @media (max-width:359px){.chase b{font-size:15px}.mh-team .tm b{font-size:12px}.prow .face.lg{width:48px;height:48px}.score .big{font-size:34px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* live-sharing status for the scorer */
+.sync{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:13px;border:1px solid var(--line);background:#fff}
+.sync b{font-size:12px;letter-spacing:.8px}.sync span{flex:1 1 100%}.sync button,.sync .btn{margin:2px 0 0;padding:8px 12px;font-size:14px}
+.sync.ok{border-color:#19b36b88;background:#e9f9f1}.sync.ok b{color:#0c8a50}
+.sync.wait{border-color:#f5b82599;background:#fff7dd}.sync.wait b{color:#9a6b00}
+.sync.bad{border-color:var(--red);background:#fdecef}.sync.bad b{color:var(--red)}
+.compact+.sync,.sync .mut{font-size:12px}
+.dgrow{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px}.dgrow b{width:18px}.dgrow.ok b{color:#0c8a50}.dgrow.bad b{color:var(--red)}
+/* when everything is fine the status is a slim one-line strip, so the run buttons stay on screen */
+.sync.ok,.sync.wait{flex-wrap:nowrap;padding:5px 10px;gap:8px;margin-bottom:6px;border-radius:12px}
+.sync.ok span,.sync.wait span{flex:1 1 auto;min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync.ok .mut{display:none}.sync.ok button,.sync.wait button{margin:0;padding:4px 10px;font-size:12px;white-space:nowrap}
+.sync b{white-space:nowrap}

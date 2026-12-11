@@ -575,9 +575,19 @@
   const chipClass = lab => /^4$/.test(lab) ? 'four' : /^6$/.test(lab) ? 'six' : /^W(\+\d+)?$/.test(lab) ? 'out' : /^0$/.test(lab) ? 'dot' : /^\d*(wd|nb|b|lb)$/i.test(lab) ? 'ext' : '';
   const chipText = lab => lab === '0' ? '•' : lab;
 
+  /* Tells the scorer, in plain words, whether other people can see this match right now. */
+  function syncCard(t) {
+    const err = S.state.error, waiting = !!S.data.dirty[t.id];
+    if (!t.owner) return `<div class="sync bad"><b>NOT ONLINE</b><span>Only this phone can see this match. Other people will see nothing.</span><button data-do="goon">Show this match to everyone</button></div>`;
+    if (!S.data.auth || S.data.auth.uid !== t.owner) return `<div class="sync bad"><b>SIGNED OUT</b><span>Scores are NOT reaching viewers. Sign in as the organiser.</span><a class="btn" href="#/settings">Sign in</a></div>`;
+    if (err) return `<div class="sync bad"><b>NOT UPLOADED</b><span>${plain(err)} Scores are safe on this phone and will retry.</span><button data-do="goon">Try again now</button></div>`;
+    const lst = S.state.listError ? `<span class="mut">Guest list not updated (${plain(S.state.listError)}). People with the link can still watch.</span>` : '';
+    return `<div class="sync ${waiting ? 'wait' : 'ok'}"><b>${waiting ? 'UPLOADING…' : '● LIVE ONLINE'}</b><span>${waiting ? 'Sending the latest ball to viewers.' : 'Viewers, including guests, see every ball.'}</span>${lst}<button class="alt slim" data-do="diag">Test</button></div>`;
+  }
+
   function liveTab(t, m, mid, admin, base, res, done, i, inn) {
     const A = t.teams[m.a].name, B = t.teams[m.b].name;
-    let html = '';
+    let html = admin ? syncCard(t) : '';
     if (!inn) {
       html += `<div class="card"><b>${esc(A)} v ${esc(B)}</b><div class="mut">${+t.overs}-over match · not started</div>
         ${res.done ? `<div>${resText(t, res)}</div>` : ''}
@@ -628,8 +638,6 @@
           if (i === 0 && !res.done) html += '<button data-do="second">Start second innings</button>';
           html += '<button class="alt" data-do="undo">Undo last action</button>';
         }
-        if (S.state.error && t.owner) html += `<div class="card mut">Not uploaded yet: ${plain(S.state.error)}. Scores are safe on this phone and will retry.</div>`;
-        else if (t.owner) html += `<div class="mut">${S.data.dirty[t.id] ? 'Uploading…' : 'Live viewers are up to date.'}</div>`;
       }
     }
     if (M.safeId(m.highlights)) html += `<a class="btn alt" href="https://www.youtube.com/watch?v=${m.highlights}" target="_blank" rel="noopener">Watch highlights</a>`;
@@ -720,6 +728,14 @@
     const i = m.innings.length - 1, inn = m.innings[i], res = E.result(t, m);
     const done = inn && E.inningsDone(t, m, i);
     const save = () => { put(t, 'matches/' + mid); render(); };
+    /* A started match must be visible to everyone: put the tournament online as soon as the organiser is signed in. */
+    const goOnline = manual => {
+      if (!S.data.auth && !manual) return toast('Not online yet: sign in so other people can see this match');
+      if (!S.data.auth) return modal(`<h3>${H('Show this match to everyone')}</h3><div class="mut">${H('Sign in as the organiser first. Until then, only this phone can see the match.')}</div><a class="btn" href="#/settings">${H('Sign in')}</a>`, () => {});
+      if (t.owner && S.data.auth.uid !== t.owner) return toast('Sign in with the account that created this tournament');
+      if (t.owner && !manual) return;
+      (t.owner ? S.resync(t) : S.publish(t)).then(() => { render(); toast(S.state.error || 'This match is now visible to everyone'); }, e => toast(e.message));
+    };
     if (mtabFor !== base) { mtabFor = base; mtab = 'live'; cinn = null; }
     const st = E.status(t, m);
     let html = note ? `<div class="card mut">${esc(_(note))}</div>` : '';
@@ -755,8 +771,16 @@
       vremove: () => confirmBox('Remove the video from this match?', () => { delete m.video; save(); }),
       hl: () => askLink('yt', _('Highlights video'), id => m.highlights = id),
       potm: () => choose('Player of the Match', [m.a, m.b].flatMap(team => t.teams[team].players.map((p, k) => [`${p} (${t.teams[team].name})`, team + '_' + k])), key => { m.potm = key; save(); }),
-      start: v => { E.startInnings(m, +v); save(); },
+      start: v => { E.startInnings(m, +v); save(); goOnline(); },
       second: () => { E.startInnings(m, inn.bat === m.a ? m.b : m.a); save(); },
+      goon: () => goOnline(true),
+      diag: () => { modal('<h3>What guests see</h3><div id="dg" class="mut">Checking…</div><button id="fx" hidden>Fix it now</button>', box => {
+        S.diagnose(t, mid).then(rows => {
+          box.querySelector('#dg').innerHTML = rows.map(r => `<div class="dgrow ${r.ok ? 'ok' : 'bad'}"><b>${r.ok ? '✓' : '✗'}</b><span>${esc(_(r.text))}</span></div>`).join('');
+          if (rows.some(r => !r.ok)) { const fx = box.querySelector('#fx'); fx.hidden = false; fx.onclick = () => { closeModal(); goOnline(true); }; }
+          Lang.dom(box);
+        });
+      }); },
       run: v => add({ t: 'run', r: +v }),
       ex: k => {
         const title = { wd: 'Wide: extra runs run', nb: 'No-ball: runs off the bat', b: 'Byes', lb: 'Leg byes' }[k];
@@ -847,7 +871,7 @@
     if (p[0] === 'alerts') return alerts();
     if (p[0] === 't' && S.data.tours[p[1]]) {
       const t = S.data.tours[p[1]], base = '#/t/' + t.id, admin = isAdmin(t);
-      const note = admin ? '' : 'View only. Sign in as the organiser to change scores.';
+      const note = admin ? '' : S.data.dirty[t.id] ? 'Some scores are not uploaded yet. Sign in as the organiser to send them to viewers.' : 'View only. Sign in as the organiser to change scores.';
       return inside(t, p.slice(2), base, admin, base, note);
     }
     home();

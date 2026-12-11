@@ -134,13 +134,14 @@
   async function flush() {
     if (busy) return;
     busy = true;
+    let signedOut = false;
     try {
       for (let again = true; again;) {
         again = false;
         for (const id of Object.keys(data.dirty)) {
           const t = data.tours[id], d = data.dirty[id];
           if (!t) { delete data.dirty[id]; continue; }
-          if (!data.auth || data.auth.uid !== t.owner) continue;
+          if (!data.auth || data.auth.uid !== t.owner) { signedOut = true; continue; }
           for (const k of Object.keys(d)) {
             const rev = d[k];
             if (k === '*') {
@@ -157,7 +158,7 @@
           if (data.dirty[id] && !Object.keys(d).length) again = true;
         }
       }
-      state.error = '';
+      state.error = signedOut ? 'You are signed out, so these scores are NOT reaching viewers. Sign in again in Settings.' : '';
     } catch (e) { state.error = e.message; }
     busy = false;
     onState();
@@ -216,6 +217,44 @@
     return out;
   }
 
+  /* Looks at the database the way a guest does (no login) and says what is wrong, in plain words. */
+  async function diagnose(t, mid) {
+    const out = [], ok = (v, text) => out.push({ ok: v, text }), base = t.db || cfg().db;
+    if (!validDb(base)) { ok(false, 'The Firebase database address is missing.'); return out; }
+    if (!t.owner) { ok(false, 'This tournament is only on this phone. Nobody else can see it. Press "Show this match to everyone".'); return out; }
+    ok(true, 'The tournament is marked as online.');
+    if (!data.auth) ok(false, 'You are signed out. Sign in as the organiser in Settings.');
+    else if (data.auth.uid !== t.owner) ok(false, 'You are signed in with a different account from the one that created this tournament.');
+    else ok(true, 'You are signed in as the organiser.');
+    const waiting = Object.keys(data.dirty[t.id] || {}).length;
+    ok(!waiting && !state.error, waiting ? 'Some changes are waiting to upload. ' + (state.error || '') : 'Nothing is waiting to upload.');
+    try {
+      const f = await db(base, 'featured/' + t.id);
+      if (!f) ok(false, 'The tournament is NOT in the public Guest list' + (t.hidden ? ' because it is hidden from guests (Teams > Show to guests).' : '. Press "Show this match to everyone" to fix it.'));
+      else {
+        ok(true, 'The tournament is in the public Guest list.');
+        const live = Object.values(t.matches).find(m => Engine.isLive(t, m));
+        if (live) ok(f.live === live.id, f.live === live.id ? 'The Guest list shows the live match.' : 'The Guest list does not show this live match yet.');
+      }
+    } catch (e) { ok(false, 'Guests cannot read the Guest list (' + e.message + '). Publish the database rules again.'); }
+    try {
+      const remote = await db(base, 'tournaments/' + t.id);
+      if (!remote) ok(false, 'A guest finds nothing for this tournament in Firebase. Press "Show this match to everyone".');
+      else {
+        ok(true, 'A guest can read the tournament without logging in.');
+        const m = mid && t.matches[mid], r = m && remote.matches && remote.matches[mid];
+        if (m) {
+          const count = x => (x && x.innings ? [].concat(x.innings) : []).reduce((n, i) => n + (i && i.balls ? Object.keys(i.balls).length : 0), 0);
+          const a = count(m), b = count(r);
+          ok(a === b, a === b ? `Firebase has all ${a} balls of this match.` : `Firebase has ${b} of ${a} balls. The rest are waiting to upload.`);
+        }
+      }
+    } catch (e) { ok(false, 'Guests cannot read this tournament (' + e.message + ').'); }
+    return out;
+  }
+  /* Marks the whole tournament as changed so it is uploaded again, including the public list. */
+  function resync(t) { data.dirty[t.id] = Object.assign(data.dirty[t.id] || {}, { '*': t.rev || 1 }); store(); return flush(); }
+
   /* Live view: the database pushes every change to the viewer. */
   function watch(base, id, onData, onStatus) {
     if (!validDb(base) || !/^[\w-]+$/.test(id)) { onStatus('This link is not valid'); return () => {}; }
@@ -244,7 +283,10 @@
   }
 
   window.addEventListener('online', flush);
-  setInterval(() => { if (Object.keys(data.dirty).length) flush(); }, 5000);
-  window.Sync = { videoSite, guest, listAll, hosted, check, data, store, cfg, validDb, signIn, signOut, save, flush, publish, restore, remove, watch, state,
+  setInterval(() => {
+    if (Object.keys(data.dirty).length) flush();
+    else if (state.listError && data.auth) Object.values(data.tours).forEach(t => t.owner && list(t));
+  }, 5000);
+  window.Sync = { diagnose, resync, videoSite, guest, listAll, hosted, check, data, store, cfg, validDb, signIn, signOut, save, flush, publish, restore, remove, watch, state,
     set onState(f) { onState = f; } };
 })();

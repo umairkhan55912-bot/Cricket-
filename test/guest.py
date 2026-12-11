@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     print('PASS: names open profiles from cards, scorecard, partnerships and team list')
     # finish the match
     run(0); run(0); a.click('[data-do=second]'); openers(); run(6); run(6); a.wait_for_selector('text=won by')
-    a.wait_for_selector('text=Live viewers are up to date')
+    a.wait_for_selector('.sync.ok')
     assert [v['live'] for v in tree['featured'].values()] == ['']
     n = guest(); n.wait_for_selector('text=No live match right now'); assert n.locator('a.card.match.done').count() == 1
     n.screenshot(path=str(shots / 'guest-none.png'), full_page=True)

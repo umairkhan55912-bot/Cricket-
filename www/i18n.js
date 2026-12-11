@@ -124,6 +124,10 @@
     'The installed app cannot open your photo gallery. Open this same page in your phone\'s browser (sign in there once), add the photos, and they appear here and for all viewers.': 'انسٹال شدہ ایپ آپ کی فوٹو گیلری نہیں کھول سکتی۔ یہی صفحہ فون کے براؤزر میں کھولیں (وہاں ایک بار سائن اِن کریں)، تصاویر شامل کریں، وہ یہاں اور سب ناظرین کو نظر آئیں گی۔',
     'Press Share on the Teams screen first, so this tournament is online.': 'پہلے ٹیمز اسکرین پر شیئر دبائیں تاکہ یہ ٹورنامنٹ آن لائن ہو جائے۔',
     'Press Share on the Teams screen first, then add photos on your website.': 'پہلے ٹیمز اسکرین پر شیئر دبائیں، پھر ویب سائٹ پر تصاویر شامل کریں۔',
+    'Some scores are not uploaded yet. Sign in as the organiser to send them to viewers.': 'کچھ اسکور ابھی اپ لوڈ نہیں ہوئے۔ ناظرین تک بھیجنے کے لیے بطور منتظم لاگ اِن کریں۔',
+    'Not online yet: sign in so other people can see this match': 'ابھی آن لائن نہیں: لاگ اِن کریں تاکہ دوسرے لوگ یہ میچ دیکھ سکیں',
+    'Show this match to everyone': 'یہ میچ سب کو دکھائیں', 'Sign in as the organiser first. Until then, only this phone can see the match.': 'پہلے بطور منتظم لاگ اِن کریں۔ اس وقت تک صرف یہی فون میچ دیکھ سکتا ہے۔',
+    'This match is now visible to everyone': 'یہ میچ اب سب کو نظر آ رہا ہے',
     'v': 'بمقابلہ', 'Install the update and reload': 'اپ ڈیٹ لگائیں اور دوبارہ لوڈ کریں', 'Later': 'بعد میں', 'A new version is available.': 'نیا ورژن دستیاب ہے۔'
   };
   const UNITS = { run: 'رن', runs: 'رنز', wicket: 'وکٹ', wickets: 'وکٹیں', ball: 'گیند', balls: 'گیندیں', over: 'اوور', overs: 'اوورز', team: 'ٹیم', teams: 'ٹیمیں', player: 'کھلاڑی', players: 'کھلاڑی', match: 'میچ', matches: 'میچز' };

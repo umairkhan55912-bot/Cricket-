@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     # second innings: target, need, balls left, required run rate
     run(0); a.click('[data-do=second]'); openers(); run(1)
     g.click('[data-do=mtab][data-v=live]'); g.wait_for_selector('.chase')
-    ct = g.locator('.chase').inner_text()
+    ct = g.locator('.chase').text_content()
     assert '15' in ct and 'Target' in ct and 'Required run rate' in ct and 'Balls left' in ct, ct
     g.wait_for_selector('.chase b:text("14")')   # need 14
     g.wait_for_selector('.chase b:text("5")')    # balls left (1 over = 6, 1 bowled)
@@ -73,8 +73,19 @@ with sync_playwright() as pw:
     run(6); run(6); run(4)
     g.wait_for_selector('text=won by'); g.click('[data-do=mtab][data-v=sum]'); g.wait_for_selector('.resbanner.done')
     assert g.locator('.resbanner .rb-t').inner_text().count('won by') == 1
-    g.screenshot(path=str(shots / 'result.png'), full_page=True)
+    g.evaluate("var s=document.getElementById('splash'); if(s) s.remove()"); g.screenshot(path=str(shots / 'result.png'), full_page=True)
     assert g.locator('.pad, [data-do=run], [data-do=vlink]').count() == 0
     print('PASS: finished match shows result banner and top performers; guest has no scorer buttons')
+    # tablet: wider layout, nothing overflows
+    c2 = b.new_context(viewport={'width': 820, 'height': 1180}); c2.add_init_script(f'window.UKC_TEST={{auth:"{base}/auth",token:"{base}/auth",config:{{db:"{base}",key:"k"}}}}')
+    tb = c2.new_page(); tb.goto(g.url); tb.wait_for_selector('.mhead')
+    tb.evaluate("var s=document.getElementById('splash'); if(s) s.remove()")
+    for tab in ['live', 'card', 'talk', 'sum']:
+        tb.click(f'[data-do=mtab][data-v={tab}]'); tb.wait_for_timeout(250)
+        assert tb.evaluate('document.documentElement.scrollWidth') <= 820, tab
+        tb.screenshot(path=str(shots / f'tablet-{tab}.png'), full_page=True)
+    g.click('[data-do=mtab][data-v=card]'); g.screenshot(path=str(shots / 'scorecard.png'), full_page=True)
+    g.click('[data-do=mtab][data-v=talk]'); g.screenshot(path=str(shots / 'commentary.png'), full_page=True)
+    print('PASS: tablet width 820: all four tabs fit without sideways scrolling')
     assert not errors, errors
     b.close()

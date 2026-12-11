@@ -556,22 +556,21 @@
     const who = (side, p) => `<a class="link" href="${esc(base)}/p/${side}_${+p}">${esc(t.teams[side].players[p])}</a>`;
     const how = o => !o ? 'not out' : o.how === 'run out' ? 'run out' : `${o.how}${o.bw !== null ? ' · b ' + who(fieldId, o.bw) : ''}`;
     const x = s.extras;
-    return `<div class="card"><div class="row"><b>${esc(bat.name)}</b><b>${scoreLine(t, m, i)}</b></div>
+    return `<div class="card sc"><div class="sch"><span class="name">${logo(t, inn.bat, 'sm')}<b>${esc(bat.name)}</b></span><b>${scoreLine(t, m, i)}</b></div>
       <div class="scroll"><table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>${s.order.map(p => { const b = s.bat[p]; return `<tr><td><a class="name" href="${esc(base)}/p/${inn.bat}_${+p}">${playerFace(t, inn.bat, p, 'xs')}${esc(bat.players[p])}</a><div class="mut">${how(b.out)}</div></td><td><b>${b.r}</b></td><td>${b.b}</td><td>${b.f}</td><td>${b.x}</td><td>${b.b ? (b.r * 100 / b.b).toFixed(0) : '-'}</td></tr>`; }).join('')}</table>
-      </div><div class="mut">Extras ${x.wd + x.nb + x.b + x.lb} (wd ${x.wd}, nb ${x.nb}, b ${x.b}, lb ${x.lb})</div>
+      </div><div class="mut xtr">Extras ${x.wd + x.nb + x.b + x.lb} (wd ${x.wd}, nb ${x.nb}, b ${x.b}, lb ${x.lb})</div>
       <div class="scroll"><table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr>${s.bowlOrder.map(p => { const b = s.bowl[p]; return `<tr><td><a class="name" href="${esc(base)}/p/${fieldId}_${+p}">${playerFace(t, fieldId, p, 'xs')}${esc(field.players[p])}</a></td><td>${E.overs(b.balls)}</td><td>${b.m}</td><td>${b.r}</td><td><b>${b.w}</b></td><td>${b.balls ? (b.r * 6 / b.balls).toFixed(1) : '-'}</td></tr>`; }).join('')}</table></div>
       ${inn.balls.length ? `<h4>Partnerships</h4>${E.partnerships(inn).map(q => `<div class="row mut"><span>${q.pair.map(p => who(inn.bat, p)).join(' & ')}${q.open ? ' (unbroken)' : ''}</span><b>${q.runs} (${q.balls})</b></div>`).join('')}` : ''}
-      ${s.fow.length ? `<div class="mut">Fall of wickets: ${s.fow.map(f => `${f.runs}/${f.wkt} ${who(inn.bat, f.p)} (${E.overs(f.balls)})`).join(', ')}</div>` : ''}</div>`;
+      ${s.fow.length ? `<div class="mut fow">Fall of wickets: ${s.fow.map(f => `${f.runs}/${f.wkt} ${who(inn.bat, f.p)} (${E.overs(f.balls)})`).join(', ')}</div>` : ''}</div>`;
   }
 
 
   /* ---------- match screens ---------- */
-  function matchHead(t, m, st, compact) {
-    const when = M.when(m.when);
-    return `<section class="mhead ${st} ${compact ? 'small' : ''}">${Art.stadium()}<div class="mh-in">
-      <div class="mh-top"><span class="pill ${st}">${{ next: 'UPCOMING', live: 'LIVE', done: 'RESULT' }[st]}</span><span class="mh-t">${esc(t.name)}${t.place ? ' · ' + esc(t.place) : ''}</span></div>
-      <div class="mh-teams">${[m.a, m.b].map(x => `<div class="mh-team">${logo(t, x, 'lg')}<b>${esc(t.teams[x].name)}</b><span>${teamScore(t, m, x)}</span></div>`).join('<span class="mh-v">v</span>')}</div>
-      <div class="mh-sub">Round ${+m.round} · Match ${+m.n}${when ? ' · ' + esc(when) : ''}</div></div></section>`;
+  function matchHead(t, m, st) {
+    const when = M.when(m.when), inn = m.innings[m.innings.length - 1], bat = st === 'live' && inn ? inn.bat : -1;
+    return `<section class="mhead ${st}">${Art.stadium()}<div class="mh-in">
+      <div class="mh-top"><span class="pill ${st}">${{ next: 'UPCOMING', live: 'LIVE', done: 'RESULT' }[st]}</span><span class="mh-t">${esc(t.name)}${t.place ? ' · ' + esc(t.place) : ''} · Match ${+m.n}${when ? ' · ' + esc(when) : ''}</span></div>
+      <div class="mh-teams">${[m.a, m.b].map(x => `<div class="mh-team ${x === bat ? 'bat' : ''}">${logo(t, x, 'lg')}<span class="tm"><b>${esc(t.teams[x].name)}</b><span class="ts">${teamScore(t, m, x)}</span></span></div>`).join('<span class="mh-v">v</span>')}</div></div></section>`;
   }
   const chipClass = lab => /^4$/.test(lab) ? 'four' : /^6$/.test(lab) ? 'six' : /^W(\+\d+)?$/.test(lab) ? 'out' : /^0$/.test(lab) ? 'dot' : /^\d*(wd|nb|b|lb)$/i.test(lab) ? 'ext' : '';
   const chipText = lab => lab === '0' ? '•' : lab;
@@ -587,8 +586,7 @@
     } else {
       const s = E.summary(inn), bat = t.teams[inn.bat], fieldId = inn.bat === m.a ? m.b : m.a, field = t.teams[fieldId], c = inn.cur;
       const rr = s.balls ? (s.runs * 6 / s.balls).toFixed(2) : '0.00', ch = E.chase(t, m, i);
-      const chase = ch ? `<div class="chase"><div class="grid3"><div><b>${ch.target}</b><span>Target</span></div><div><b>${ch.need}</b><span>Need</span></div><div><b>${ch.left}</b><span>Balls left</span></div></div>
-          <div class="grid3"><div><b>${rr}</b><span>Run rate</span></div><div><b>${ch.rrr === null ? '-' : ch.rrr.toFixed(2)}</b><span>Required run rate</span></div><div><b>${s.wkts}</b><span>Wickets</span></div></div>
+      const chase = ch ? `<div class="chase"><div><b>${ch.target}</b><span>Target</span></div><div class="hot"><b>${ch.need}</b><span>Need</span></div><div><b>${ch.left}</b><span>Balls left</span></div><div><b>${rr}</b><span>Run rate</span></div><div class="hot"><b>${ch.rrr === null ? '-' : ch.rrr.toFixed(2)}</b><span>Required run rate</span></div>
           <div class="bar"><i style="width:${Math.min(100, Math.round(ch.runs * 100 / ch.target))}%"></i></div></div>` : '';
       const batRow = (p, strike) => {
         if (p === null) return '';
@@ -604,11 +602,11 @@
       };
       const pair = E.partnerships(inn).find(q => q.open);
       const recent = s.overs.map((chips, k) => [k, chips]).filter(x => x[1]).slice(-2);
-      html += `<div class="score ${admin && !res.done ? 'compact' : ''}"><div class="sc-top"><div class="sc-team">${logo(t, inn.bat, 'lg')}<span><b class="tn1">${esc(bat.name)}</b><span class="ovl">Overs ${E.overs(s.balls)} · Run rate ${rr}</span></span></div>
+      html += `<div class="score ${admin && !res.done ? 'compact' : ''}"><div class="sc-top"><div class="sc-team">${logo(t, inn.bat, 'sm')}<span><b class="tn1">${esc(bat.name)}</b><span class="ovl">Overs ${E.overs(s.balls)} · Run rate ${rr}</span></span></div>
         <div class="big">${s.runs}/${s.wkts}</div></div>${chase}
         ${res.done ? `<h3>${resText(t, res)}</h3>` : done ? '<h3>Innings complete</h3>' : `<div class="rows">${batRow(c.s, true)}${batRow(c.ns, false)}${bowlRow()}</div>
-        ${pair ? `<div class="part">Partnership ${pair.runs} (${pair.balls})</div>` : ''}`}
-        ${s.freeHit && !done ? '<div class="fh">FREE HIT</div>' : ''}
+        `}
+        <div class="strip">${pair && !res.done && !done ? `<span class="part">Partnership ${pair.runs} (${pair.balls})</span>` : ''}${s.freeHit && !done ? '<span class="fh">FREE HIT</span>' : ''}</div>
         <div class="recent">${recent.map(([k, chips]) => `<div class="ov"><b>Over ${k + 1}</b><span class="balls">${chips.map(x => `<span class="${chipClass(x)}">${esc(chipText(x))}</span>`).join('')}</span></div>`).join('')}</div></div>`;
       if (res.done && m.potm) {
         const [team, p] = m.potm.split('_').map(Number);
@@ -695,8 +693,8 @@
   function summaryTab(t, m, base) {
     if (!m.innings.length) return '<div class="card mut">Match not started yet.</div>';
     const res = E.result(t, m);
-    let html = `<div class="resbanner ${res.done ? 'done' : ''}"><div class="rb-t">${res.done ? resText(t, res) : 'Match in progress'}</div>
-      <div class="rb-s">${m.innings.map(x => `<span><b>${esc(t.teams[x.bat].name)}</b> ${scoreLine(t, m, m.innings.indexOf(x))}</span>`).join('')}</div></div>`;
+    let html = `<div class="resbanner ${res.done ? 'done' : ''}">${res.done && res.winner !== null && res.winner !== undefined ? `<div class="rb-w">${logo(t, res.winner, 'lg')}</div>` : ''}<div class="rb-t">${res.done ? resText(t, res) : 'Match in progress'}</div>
+      <div class="rb-s">${m.innings.map((x, k) => `<span class="rb-tm">${logo(t, x.bat, 'sm')}<b>${esc(t.teams[x.bat].name)}</b><i>${scoreLine(t, m, k)}</i></span>`).join('')}</div></div>`;
     if (res.done && m.potm) {
       const [team, p] = m.potm.split('_').map(Number);
       if (t.teams[team] && t.teams[team].players[p] !== undefined)
@@ -725,7 +723,7 @@
     if (mtabFor !== base) { mtabFor = base; mtab = 'live'; cinn = null; }
     const st = E.status(t, m);
     let html = note ? `<div class="card mut">${esc(_(note))}</div>` : '';
-    html += matchHead(t, m, st, admin && !!inn && st === 'live');
+    html += matchHead(t, m, st);
     const tabs = [['live', 'Live'], ['card', 'Scorecard'], ['talk', 'Commentary'], ['sum', 'Summary']];
     html += `<div class="tabs mtabs">${tabs.map(([k, n]) => `<button class="${mtab === k ? 'on' : ''}" data-do="mtab" data-v="${k}">${n}</button>`).join('')}</div>`;
     if (mtab === 'card') html += inn ? m.innings.map((x, k) => scorecard(t, m, k, base)).join('') : '<div class="card mut">Match not started yet.</div>';
